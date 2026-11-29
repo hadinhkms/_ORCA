@@ -188,7 +188,11 @@ export async function initializeReadyRuntimeServices(): Promise<void> {
     throw new Error('Store must be initialized before ready services')
   }
   // Renderers fork from zygotes that exist already, so this must land before the first window.
-  await refuseRealtimeSchedulingUnderZeroRtTime()
+  if (process.platform === 'linux') {
+    const { refuseRealtimeSchedulingUnderZeroRtTime } =
+      await import('./linux-runtime/linux-realtime-scheduling-guard')
+    await refuseRealtimeSchedulingUnderZeroRtTime()
+  }
   syncLaunchAtLoginSetting(store.getSettings().launchAtLogin === true)
   store.onSettingsChanged((updates) => {
     if ('launchAtLogin' in updates) {

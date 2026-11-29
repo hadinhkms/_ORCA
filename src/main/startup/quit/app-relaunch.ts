@@ -3,6 +3,8 @@ import type { CrashReportBreadcrumbData } from '../../../shared/crash-reporting/
 import { recordDurableCrashBreadcrumb } from '../../crash-reporting/breadcrumbs/durable-crash-breadcrumb'
 import { runWithLaunchPath } from '../shell-environment/hydrate-shell-path'
 import { getWindowsAdministratorRelaunchOptions } from '../../windows/windows-administrator-restart'
+import { writeRuntimeRestartMarker } from '../../runtime/rpc/server/runtime-restart-marker-file'
+import { getCanonicalUserDataPath } from '../../persistence/loading-store/user-data-path'
 import {
   BACKGROUND_OPEN_ARG,
   START_IN_TRAY_ARG
