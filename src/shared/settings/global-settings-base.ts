@@ -36,7 +36,6 @@ import type { ManagedAccountNameSettings } from '../agent-accounts/managed-accou
 import type { NewTabMenuSettings } from '../new-tab-menu/new-tab-menu-layout'
 import type { UiLanguageSettings } from '../i18n/ui-language-settings'
 import type { ChatDeleteSettings } from '../agent-session/chat-deletion/orca-chat-delete'
-import type { StatusBarMemorySettings } from '../diagnostics/status-bar-memory-settings'
 
 type DesktopWindowSettings = {
   /** Launch Orca in the system tray at OS login so the server is ready before opening a window. */
@@ -88,5 +87,4 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
   NewTabMenuSettings &
   UiLanguageSettings &
   ChatDeleteSettings &
-  StatusBarMemorySettings &
   FloatingWorkspaceRolloutSettings
