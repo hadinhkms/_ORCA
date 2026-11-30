@@ -56,6 +56,9 @@ function startProcessCrashObservers(): void {
       systemErrorCode: details.systemErrorCode,
       type: details.type
     })
+    if (details.type === 'GPU' && details.reason !== 'clean-exit') {
+      noteGpuProcessGone()
+    }
     if (
       isGpuFallbackCrashCandidate({
         platform: process.platform,
