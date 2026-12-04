@@ -37,6 +37,7 @@ export function listLiveTerminalHostSessions(
     const paneKey = spawnPaneKeys.get(session)
     const wslGuestRoot = wslGuestRoots.get(session)
     const foregroundProcess = session.getForegroundProcess({ cachedOnly: true })
+    const diagnostics = session.getEmulatorDiagnostics()
     result.push({
       sessionId: session.sessionId,
       ...(foregroundProcess ? { foregroundProcess } : {}),
@@ -50,11 +51,18 @@ export function listLiveTerminalHostSessions(
       wslDistro: session.wslDistro,
       ...(wslGuestRoot ? { wslGuestRoot } : {}),
       pid: session.pid,
-      ...(session.rootStartedAtMs != null ? { rootStartedAtMs: session.rootStartedAtMs } : {}),
       cwd: session.getCwd(),
       cols: size?.cols ?? 0,
       rows: size?.rows ?? 0,
       createdAt: 0,
+      ...(diagnostics.emulatorState !== 'disposed'
+        ? {
+            emulatorState: diagnostics.emulatorState,
+            ...(diagnostics.suspendedBytes > 0
+              ? { suspendedBytes: diagnostics.suspendedBytes }
+              : {})
+          }
+        : {}),
       agentSessionOwners: agentSessionOwners.listForPty(session.sessionId)
     })
   }

@@ -33,7 +33,6 @@ import type { NestedWorkerDepthSettings } from '../orchestration/workers/nested-
 import type { SshRemoteControlSettings } from '../remote-runtime/ssh/ssh-remote-control-settings'
 import type { AgentWorkspaceTrustSettings } from '../agent-launch/permissions/agent-workspace-trust-decision'
 import type { KeybindingGlobalSettings } from '../keybindings/global-settings'
-import type { AgentHookConsentGlobalSettings } from '../agent-hook-listener/configuration/agent-hook-consent'
 import type { FloatingWorkspaceRolloutSettings } from './floating-workspace-settings-types'
 import type { WorkspaceCleanupPolicySettings } from '../workspace-cleanup/workspace-cleanup-policy'
 import type { PRAutoRefreshSettings } from '../source-control/hosted-review/review-refresh-policy'
@@ -43,6 +42,7 @@ import type { NewTabMenuSettings } from '../new-tab-menu/new-tab-menu-layout'
 import type { UiLanguageSettings } from '../i18n/ui-language-settings'
 import type { ChatDeleteSettings } from '../agent-session/chat-deletion/orca-chat-delete'
 import type { UpdateGlobalSettings } from '../updater/automatic-update-mode'
+import type { AutomaticAccountSwitchSettings } from './host-owned-settings'
 
 type DesktopWindowSettings = {
   /** Launch Orca in the system tray at OS login so the server is ready before opening a window. */
@@ -70,6 +70,7 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
   WorktreeCardDisplaySettings &
   ClaudeAccountSwitchSettings &
   AntigravityAccountSwitchSettings &
+  AutomaticAccountSwitchSettings &
   AgentPermissionGlobalSettings &
   BrowserLinkOpeningSettings &
   BrowserExtensionGlobalSettings &
@@ -92,7 +93,6 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
   NestedWorkerDepthSettings &
   AgentWorkspaceTrustSettings &
   KeybindingGlobalSettings &
-  AgentHookConsentGlobalSettings &
   WorkspaceCleanupPolicySettings &
   PRAutoRefreshSettings &
   GiteaGlobalSettings &
