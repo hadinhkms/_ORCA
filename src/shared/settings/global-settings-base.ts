@@ -43,6 +43,7 @@ import type { UiLanguageSettings } from '../i18n/ui-language-settings'
 import type { ChatDeleteSettings } from '../agent-session/chat-deletion/orca-chat-delete'
 import type { UpdateGlobalSettings } from '../updater/automatic-update-mode'
 import type { AutomaticAccountSwitchSettings } from './host-owned-settings'
+import type { GeminiUsageSettings } from '../agent-usage/gemini-usage-settings'
 
 type DesktopWindowSettings = {
   /** Launch Orca in the system tray at OS login so the server is ready before opening a window. */
@@ -57,6 +58,7 @@ type DesktopWindowSettings = {
 
 /** Settings groups owned by their feature modules and composed into GlobalSettings. */
 export type GlobalSettingsBase = AntigravityChatAuthSettings &
+  GeminiUsageSettings &
   UpdateGlobalSettings &
   WorkspaceChatHistorySettings &
   EmulatorOpeningSettings &
@@ -101,6 +103,8 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
   UiLanguageSettings &
   ChatDeleteSettings &
   FloatingWorkspaceRolloutSettings & {
-    experimentalAccountSwitching?: boolean
+    /** On by default: compact a long idle Claude chat before its prompt cache expires. */
+    nativeChatIdleCompaction?: boolean
+    experimentalRustTerminalHost?: boolean
     providerAccountOrder?: ProviderAccountOrder
   }
