@@ -152,12 +152,15 @@ export abstract class RateLimitServiceFetchPolicy extends RateLimitServiceLiveUs
     )
   }
 
-  // Claude's Retry-After and Antigravity's interactive sign-in hold bind automated checks; user refreshes may pass.
+  // Claude/Gemini Retry-After and Antigravity's interactive sign-in hold bind automated checks; user refreshes may pass.
   protected shouldSkipAutomatedFetch(
     provider: ActiveRateLimitProvider,
     limits: ProviderRateLimits | null
   ): boolean {
-    return (provider === 'claude' || provider === 'antigravity') && this.isRetryAfterActive(limits)
+    return (
+      (provider === 'claude' || provider === 'antigravity' || provider === 'gemini') &&
+      this.isRetryAfterActive(limits)
+    )
   }
 
   protected resolveClaudeFetchApply(
