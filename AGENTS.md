@@ -12,6 +12,17 @@
 - Never break the CI. If it's broken, merge fixes.
 - **Tests are the exception.** Prove a change by running it (app via CDP screenshot, CLI, script), not by committing a test. Commit one only for logic where a silent regression is costly: parsers/codecs/round-trips, security boundaries (escaping, path traversal, auth, crypto), persistence/migrations/data loss, concurrency or state-machine invariants, cross-platform paths. It must call real code with minimal mocks, hardcode its expectations, and fail if the fix is reverted; prefer one invariant over many examples. Never test UI behavior ("button does X"), wiring/IPC glue, mock calls, copy, constants, or timing. Critical user flows belong in the golden E2E journeys (`tests/e2e/golden-journeys`), not unit tests. Delete low-value tests you touch instead of updating them. Perf contracts: `*.performance.test.*` only ([rules](./docs/agents-md-refs/test-antipatterns.md#perf-contracts)); more in [anti-patterns](./docs/agents-md-refs/test-antipatterns.md).
 
+# Behavioral Guardrails
+
+1. **Think Before Coding**
+   - When requirements are ambiguous or cross platform/boundary seams (macOS/Linux/Windows, Electron IPC, remote hosts), state assumptions and tradeoffs and ask before editing.
+2. **Simplicity First**
+   - Write the minimum code for the task; do not add speculative wrappers, interfaces, or fallback options. Pair with `Reuse Before Reimplementing` below.
+3. **Surgical Changes**
+   - Touch only lines required by the task; leave adjacent working code and formatting untouched. Clean up unused imports/variables you introduced, and report pre-existing dead code instead of deleting it.
+4. **Goal-Driven Execution**
+   - Define concrete verification criteria before editing (CDP screenshot, CLI/script run, or a regression test only when warranted under `Tests are the exception` above) and run them to prove the change.
+
 # Design System
 
 All UI work — layout, color, typography, spacing, component selection, UX behavior — must follow [`docs/STYLEGUIDE.md`](./docs/STYLEGUIDE.md). Use the tokens defined in `src/renderer/src/assets/main.css` (the canonical source) and the shadcn primitives in `src/renderer/src/components/ui/`. Don't invent new color values, font sizes, or shadow tiers when a documented one already covers the role.
