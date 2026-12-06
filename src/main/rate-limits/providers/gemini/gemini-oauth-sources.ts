@@ -6,16 +6,17 @@ import { getMainHttpClient } from '../../../network/http-client'
 import { extractOAuthClientCredentials } from './gemini-cli-oauth-extractor'
 import { writeCredentialFileAtomic } from '../../../credentials/integration-credential-file'
 import { lazyZodSchema } from '../../../../shared/schema/lazy-zod-schema'
+import {
+  refreshGeminiTokenSingleFlight,
+  requestSignal,
+  type GeminiRefreshOptions,
+  type RefreshTokenResult
+} from './gemini-oauth-refresh'
 
-const API_TIMEOUT_MS = 10_000
+export { requestSignal, type GeminiRefreshOptions, type RefreshTokenResult }
 
-/** Each request's deadline, ended early when the usage cycle is cancelled. */
-export function requestSignal(signal: AbortSignal | undefined): AbortSignal {
-  const timeout = AbortSignal.timeout(API_TIMEOUT_MS)
-  return signal ? AbortSignal.any([signal, timeout]) : timeout
-}
 const OAUTH_CREDS_PATH = path.join(homedir(), '.gemini', 'oauth_creds.json')
-const GOOGLE_TOKEN_URL = 'https://oauth2.googleapis.com/token'
+export const GEMINI_OAUTH_CREDS_DIR = path.dirname(OAUTH_CREDS_PATH)
 const LOAD_CODE_ASSIST_URL = 'https://cloudcode-pa.googleapis.com/v1internal:loadCodeAssist'
 
 // Loose: a refreshed token is written back into Gemini CLI's own file, keeping its other fields.
@@ -38,14 +39,6 @@ const AuthJsonSchema = lazyZodSchema(() =>
   z.object({ google: GoogleAuthEntrySchema.optional().catch(undefined) }).catch({})
 )
 type AuthJson = z.infer<typeof AuthJsonSchema>
-
-const TokenRefreshResponseSchema = lazyZodSchema(() =>
-  z.object({
-    access_token: z.string().optional().catch(undefined),
-    refresh_token: z.string().optional().catch(undefined),
-    expires_in: z.number().optional().catch(undefined)
-  })
-)
 
 const LoadCodeAssistResponseSchema = lazyZodSchema(() =>
   z.object({ cloudaicompanionProject: z.string() })
@@ -110,40 +103,15 @@ export async function saveGeminiCredentials(
   return published ? { credentials, raw } : null
 }
 
-export type RefreshTokenResult = {
-  accessToken: string | null
-  newRefreshToken: string | null
-  expiresIn?: number
-}
-
 export async function refreshAccessToken(
   refreshToken: string,
   clientId: string,
   clientSecret: string,
-  signal?: AbortSignal
+  signalOrOptions?: AbortSignal | GeminiRefreshOptions
 ): Promise<RefreshTokenResult> {
-  const res = await getMainHttpClient().fetch(GOOGLE_TOKEN_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({
-      client_id: clientId,
-      client_secret: clientSecret,
-      refresh_token: refreshToken,
-      grant_type: 'refresh_token'
-    }).toString(),
-    signal: requestSignal(signal)
-  })
-
-  if (!res.ok) {
-    return { accessToken: null, newRefreshToken: null }
-  }
-
-  const data = TokenRefreshResponseSchema.safeParse(await res.json())
-  return {
-    accessToken: data.success ? (data.data.access_token ?? null) : null,
-    newRefreshToken: data.success ? (data.data.refresh_token ?? null) : null,
-    expiresIn: data.success ? data.data.expires_in : undefined
-  }
+  const options: GeminiRefreshOptions | undefined =
+    signalOrOptions && 'aborted' in signalOrOptions ? { signal: signalOrOptions } : signalOrOptions
+  return refreshGeminiTokenSingleFlight(refreshToken, clientId, clientSecret, options)
 }
 
 export async function loadProjectId(accessToken: string, signal?: AbortSignal): Promise<string> {
@@ -172,7 +140,8 @@ export async function loadProjectId(accessToken: string, signal?: AbortSignal): 
 export async function tryRefreshTokenFromBundle(
   refreshToken: string,
   allowCliOAuth = true,
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  options?: Omit<GeminiRefreshOptions, 'signal'>
 ): Promise<RefreshTokenResult | null> {
   if (!allowCliOAuth) {
     return null
@@ -182,5 +151,8 @@ export async function tryRefreshTokenFromBundle(
     return null
   }
 
-  return refreshAccessToken(refreshToken, clientCreds.clientId, clientCreds.clientSecret, signal)
+  return refreshAccessToken(refreshToken, clientCreds.clientId, clientCreds.clientSecret, {
+    ...options,
+    signal
+  })
 }

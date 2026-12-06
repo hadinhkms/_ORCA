@@ -6,6 +6,7 @@ import type {
   UsageRateLimitFailureKind
 } from '../../../../shared/agent-usage/rate-limits/rate-limit-types'
 import {
+  GEMINI_OAUTH_CREDS_DIR,
   loadProjectId,
   readAuthJson,
   readGeminiCredentials,
@@ -14,8 +15,10 @@ import {
   tryRefreshTokenFromBundle,
   type GeminiCredentials,
   type GeminiCredentialsSnapshot,
-  type GoogleAuthEntry
+  type GoogleAuthEntry,
+  type RefreshTokenResult
 } from './gemini-oauth-sources'
+import { redactGeminiOAuthError } from './gemini-oauth-refresh'
 import {
   buildRateLimitBucket,
   deduplicateBuckets,
@@ -44,12 +47,13 @@ function parseQuotaResponse(data: unknown): QuotaBucket[] {
 }
 
 function geminiError(err: unknown, failureKind?: UsageRateLimitFailureKind): ProviderRateLimits {
+  const message = err instanceof Error ? redactGeminiOAuthError(err.message) : 'Unknown error'
   return {
     provider: 'gemini',
     session: null,
     weekly: null,
     updatedAt: Date.now(),
-    error: err instanceof Error ? err.message : 'Unknown error',
+    error: message || 'Unknown error',
     status: 'error',
     ...(failureKind ? { usageMetadata: { failureKind } } : {})
   }
@@ -95,14 +99,26 @@ async function fetchQuota(
   }
 }
 
-function tokenRefreshFailed(): ProviderRateLimits {
+function tokenRefreshFailed(refreshed?: RefreshTokenResult | null): ProviderRateLimits {
+  const retryAtMs =
+    refreshed?.retryAfterMs && refreshed.retryAfterMs > 0
+      ? Date.now() + refreshed.retryAfterMs
+      : undefined
+  const usageMetadata =
+    refreshed?.failureKind || retryAtMs
+      ? {
+          ...(refreshed?.failureKind ? { failureKind: refreshed.failureKind } : {}),
+          ...(retryAtMs ? { retryAtMs } : {})
+        }
+      : undefined
   return {
     provider: 'gemini',
     session: null,
     weekly: null,
     updatedAt: Date.now(),
-    error: 'Token refresh failed',
-    status: 'error'
+    error: refreshed?.errorMessage || 'Token refresh failed',
+    status: 'error',
+    ...(usageMetadata ? { usageMetadata } : {})
   }
 }
 
@@ -121,27 +137,41 @@ function expiryFrom(expiresIn: number | undefined, fallback: number): number {
   return expiresIn ? Date.now() + expiresIn * 1000 : fallback
 }
 
-// OpenCode's auth.json is not ours to rewrite, so a token refreshed from it is kept here until it expires.
-let authJsonRefreshed: { refreshToken: string; accessToken: string; expiresAt: number } | null =
-  null
+// OpenCode's auth.json is not ours to rewrite, so keep sourceRefreshToken as cache key while rotating currentRefreshToken in memory.
+let authJsonRefreshed: {
+  sourceRefreshToken: string
+  currentRefreshToken: string
+  accessToken: string
+  expiresAt: number
+} | null = null
+
+export function resetAuthJsonRefreshedForTesting(): void {
+  authJsonRefreshed = null
+}
 
 async function refreshAuthJsonToken(
-  refreshToken: string,
+  sourceRefreshToken: string,
   allowCliOAuth: boolean,
   signal: AbortSignal | undefined
-): Promise<string | null> {
-  const refreshed = await tryRefreshTokenFromBundle(refreshToken, allowCliOAuth, signal)
-  if (!refreshed?.accessToken) {
-    return null
-  }
-  authJsonRefreshed = refreshed.expiresIn
-    ? {
-        refreshToken,
-        accessToken: refreshed.accessToken,
-        expiresAt: expiryFrom(refreshed.expiresIn, 0)
+): Promise<RefreshTokenResult | null> {
+  const tokenToSend =
+    authJsonRefreshed?.sourceRefreshToken === sourceRefreshToken
+      ? authJsonRefreshed.currentRefreshToken
+      : sourceRefreshToken
+  return tryRefreshTokenFromBundle(tokenToSend, allowCliOAuth, signal, {
+    scope: { accountId: 'auth-json', runtime: 'host', configDir: 'opencode-auth-json' },
+    onSuccess: async (refreshed) => {
+      if (!refreshed.accessToken) {
+        return
       }
-    : null
-  return refreshed.accessToken
+      authJsonRefreshed = {
+        sourceRefreshToken,
+        currentRefreshToken: refreshed.newRefreshToken ?? tokenToSend,
+        accessToken: refreshed.accessToken,
+        expiresAt: refreshed.expiresIn ? expiryFrom(refreshed.expiresIn, 0) : 0
+      }
+    }
+  })
 }
 
 async function fetchViaAuthJson(
@@ -149,16 +179,22 @@ async function fetchViaAuthJson(
   geminiCliOAuthEnabled: boolean,
   signal: AbortSignal | undefined
 ): Promise<ProviderRateLimits> {
-  const refreshToken = (auth.refresh || '').split('|')[0] ?? ''
+  const sourceRefreshToken = (auth.refresh || '').split('|')[0] ?? ''
   let accessToken: string | null = auth.access
   if (auth.expires < Date.now() || !accessToken) {
     const cached = authJsonRefreshed
-    accessToken =
-      cached?.refreshToken === refreshToken && cached.expiresAt > Date.now()
-        ? cached.accessToken
-        : await refreshAuthJsonToken(refreshToken, geminiCliOAuthEnabled, signal)
-    if (!accessToken) {
-      return tokenRefreshFailed()
+    if (cached?.sourceRefreshToken === sourceRefreshToken && cached.expiresAt > Date.now()) {
+      accessToken = cached.accessToken
+    } else {
+      const refreshed = await refreshAuthJsonToken(
+        sourceRefreshToken,
+        geminiCliOAuthEnabled,
+        signal
+      )
+      if (!refreshed?.accessToken) {
+        return tokenRefreshFailed(refreshed)
+      }
+      accessToken = refreshed.accessToken
     }
   }
   const fallbackProjectId =
@@ -171,12 +207,12 @@ async function fetchViaAuthJson(
   if (result.status !== 'error' || !result.error?.includes('401') || signal?.aborted) {
     return result
   }
-  const retried = await refreshAuthJsonToken(refreshToken, geminiCliOAuthEnabled, signal)
-  if (!retried) {
+  const retried = await refreshAuthJsonToken(sourceRefreshToken, geminiCliOAuthEnabled, signal)
+  if (!retried?.accessToken) {
     return result
   }
-  const retryProjectId = await loadProjectId(retried, signal).catch(() => projectId)
-  return fetchQuota(retried, retryProjectId, signal)
+  const retryProjectId = await loadProjectId(retried.accessToken, signal).catch(() => projectId)
+  return fetchQuota(retried.accessToken, retryProjectId, signal)
 }
 
 async function fetchViaOauthCreds(
@@ -186,29 +222,32 @@ async function fetchViaOauthCreds(
 ): Promise<ProviderRateLimits> {
   let current = snapshot
   // Gemini CLI may sign in or out meanwhile; only an unchanged file takes the refreshed token.
-  const refresh = async (): Promise<string | null> => {
-    const refreshed = await tryRefreshTokenFromBundle(
-      current.credentials.refresh_token,
-      geminiCliOAuthEnabled,
-      signal
-    )
-    if (!refreshed?.accessToken || signal?.aborted) {
-      return null
-    }
-    const credentials: GeminiCredentials = {
-      ...current.credentials,
-      access_token: refreshed.accessToken,
-      expiry_date: expiryFrom(refreshed.expiresIn, current.credentials.expiry_date)
-    }
-    current = (await saveGeminiCredentials(credentials, current.raw)) ?? { ...current, credentials }
-    return refreshed.accessToken
-  }
+  const refresh = async (): Promise<RefreshTokenResult | null> =>
+    tryRefreshTokenFromBundle(current.credentials.refresh_token, geminiCliOAuthEnabled, signal, {
+      scope: { accountId: 'oauth-creds', runtime: 'host', configDir: GEMINI_OAUTH_CREDS_DIR },
+      onSuccess: async (refreshed) => {
+        if (!refreshed.accessToken) {
+          return
+        }
+        const credentials: GeminiCredentials = {
+          ...current.credentials,
+          access_token: refreshed.accessToken,
+          ...(refreshed.newRefreshToken ? { refresh_token: refreshed.newRefreshToken } : {}),
+          expiry_date: expiryFrom(refreshed.expiresIn, current.credentials.expiry_date)
+        }
+        current = (await saveGeminiCredentials(credentials, current.raw)) ?? {
+          ...current,
+          credentials
+        }
+      }
+    })
   let accessToken: string | null = current.credentials.access_token
   if (current.credentials.expiry_date < Date.now()) {
-    accessToken = await refresh()
-    if (!accessToken) {
-      return tokenRefreshFailed()
+    const refreshed = await refresh()
+    if (!refreshed?.accessToken) {
+      return tokenRefreshFailed(refreshed)
     }
+    accessToken = refreshed.accessToken
   }
   const projectId = await loadProjectId(accessToken, signal).catch(() => '')
   if (!projectId) {
@@ -219,11 +258,11 @@ async function fetchViaOauthCreds(
     return result
   }
   const retried = await refresh()
-  if (!retried) {
+  if (!retried?.accessToken) {
     return result
   }
-  const retryProjectId = await loadProjectId(retried, signal).catch(() => '')
-  return retryProjectId ? fetchQuota(retried, retryProjectId, signal) : result
+  const retryProjectId = await loadProjectId(retried.accessToken, signal).catch(() => '')
+  return retryProjectId ? fetchQuota(retried.accessToken, retryProjectId, signal) : result
 }
 
 export async function fetchGeminiRateLimits(
