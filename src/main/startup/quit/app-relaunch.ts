@@ -29,6 +29,34 @@ export function relaunchApp(
   runWithLaunchPath(() => app.relaunch(options ?? defaultRelaunchOptions()))
 }
 
+export function scheduleAppRelaunchExit(
+  store: Pick<Store, 'flushPendingOrThrowAsync'>,
+  beforeExit: () => void
+): void {
+  setTimeout(async () => {
+    try {
+      relaunchApp('renderer-request')
+    } catch (error) {
+      console.warn('[app] Could not schedule relaunch:', error)
+      return
+    }
+    await runBeforeRelaunchCleanup(beforeExit)
+    // The relay can accept settings writes between the preflight save and the committed fence.
+    await runBeforeRelaunchCleanup(() =>
+      withinProfilePersistenceDeadline(
+        (signal) =>
+          store.flushPendingOrThrowAsync({
+            drainToStableGeneration: false,
+            trackedOnly: true,
+            signal
+          }),
+        WILL_QUIT_TEARDOWN_DEADLINE_MS
+      )
+    )
+    app.exit(0)
+  }, 150)
+}
+
 // The user restarted Orca, so the new window comes forward even when `orca open` started this one.
 function defaultRelaunchOptions(): Electron.RelaunchOptions | undefined {
   const administrator = getWindowsAdministratorRelaunchOptions()

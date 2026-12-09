@@ -50,6 +50,7 @@ import {
   applyBackgroundActivationPolicy,
   applyServeDesktopWindowActivationPolicy
 } from '../../window/activation/foreground-activation-policy'
+import { ORCA_DESKTOP_CORE_OWNER_IS_BACKEND } from '../../../shared/backend/desktop-core-owner-switch'
 import type { MainWindowOpenOptions } from '../../window/main-window/main-window-contracts'
 import {
   argvRequestsBackgroundOpen,
@@ -161,9 +162,9 @@ export async function openMainWindow(options: MainWindowOpenOptions = {}): Promi
     revealInBackground,
     startInTray,
     title: state.devInstanceIdentity?.name ?? app.name,
-    getKeybindings: () => keybindings.getOverrides(),
+    getKeybindings: () => keybindings?.getOverrides() ?? {},
     getFloatingWorkspaceShortcutsActive: () =>
-      keybindings.committedFloatingWorkspaceShortcutsActive(),
+      keybindings?.committedFloatingWorkspaceShortcutsActive() ?? false,
     onBeforeReload: ({ ignoreCache, webContentsId }) => {
       if (state.mainWindow?.webContents.id === webContentsId) {
         markExpectedRendererReload(webContentsId)
@@ -221,22 +222,24 @@ export async function openMainWindow(options: MainWindowOpenOptions = {}): Promi
     clearMainWindowAgentStatusListeners()
   })
   const hostInitialization = Promise.withResolvers<void>()
-  try {
-    await attachMainWindowCoreServices(window, {
-      hostInitialization: hostInitialization.promise,
-      markExpectedRendererReload,
-      recordRendererReload: (ignoreCache) =>
-        recordCrashBreadcrumb('renderer_reload_requested', { ignoreCache })
-    })
-    if (window.isDestroyed() || state.mainWindow !== window || state.isQuitting) {
-      throw new Error('Main window closed while preparing services')
+  if (!backendOwned) {
+    try {
+      await attachMainWindowCoreServices(window, {
+        hostInitialization: hostInitialization.promise,
+        markExpectedRendererReload,
+        recordRendererReload: (ignoreCache) =>
+          recordCrashBreadcrumb('renderer_reload_requested', { ignoreCache })
+      })
+      if (window.isDestroyed() || state.mainWindow !== window || state.isQuitting) {
+        throw new Error('Main window closed while preparing services')
+      }
+    } catch (error) {
+      hostInitialization.resolve()
+      if (!window.isDestroyed()) {
+        window.destroy()
+      }
+      throw error
     }
-  } catch (error) {
-    hostInitialization.resolve()
-    if (!window.isDestroyed()) {
-      window.destroy()
-    }
-    throw error
   }
   const publishResourceVisibility = (): void => {
     if (!window.isDestroyed()) {
