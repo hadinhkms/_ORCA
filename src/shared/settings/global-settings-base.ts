@@ -54,6 +54,8 @@ import type {
   WslDriveLegacyGitSetting
 } from '../remote-runtime/wsl-hosts/wsl-hosts-setting'
 import type { WslDriveRuntimeAskSetting } from '../wsl-move/wsl-drive-runtime-ask'
+import type { DefaultWorktreeHostSettings } from '../execution-host/default-worktree-host'
+import type { PairingInterfaceSettings } from '../remote-runtime/pairing/pairing-interface-settings'
 
 type DesktopWindowSettings = {
   /** Launch Orca in the system tray at OS login so the server is ready before opening a window. */
@@ -68,6 +70,8 @@ type DesktopWindowSettings = {
 
 /** Settings groups owned by their feature modules and composed into GlobalSettings. */
 export type GlobalSettingsBase = AntigravityChatAuthSettings &
+  PairingInterfaceSettings &
+  DefaultWorktreeHostSettings &
   UncHostGlobalSettings &
   TerminalDividerSettings &
   GeminiUsageSettings &
