@@ -8663,7 +8663,13 @@
           "attachWhileSending": "Wait for the current feedback to finish sending before attaching more images.",
           "imagesNotDelivered": "Feedback sent, but image delivery could not be confirmed.",
           "imagesRejected": "Feedback sent. Your screenshots were too large to upload and were not included.",
-          "imagesNotIncluded": "Feedback sent. Your screenshots could not be uploaded and were not included."
+          "imagesNotIncluded": "Feedback sent. Your screenshots could not be uploaded and were not included.",
+          "updateFirstTitle": "Update Orca first?",
+          "updateFirstDescription": "New version {{version}} is out and may already fix this.",
+          "updateFirstScreenshotsLost": "Screenshots won't be kept after the restart.",
+          "sendAnyway": "Send anyway",
+          "updateFirstStopped": "The update didn't finish.",
+          "updateFirstTextKept": "Your text will be back the next time you send feedback."
         },
         "SidebarFilter": {
           "e3b3898218": "Add project",
@@ -24559,6 +24565,8 @@
         "openRemoteImageInBrowser": "Open in browser"
       },
       "steer": {
+        "notAnswered": "Not answered",
+        "notAnsweredStop": "Not answered before Stop",
         "unread": "Steer · waiting to be read"
       }
     },
@@ -27678,9 +27686,7 @@
     "delete": {
       "detachingChildren": "Detaching children...",
       "nestedChildrenCannotBeKept": "Child workspace folders inside this workspace must be moved outside it before they can be kept.",
-      "childrenChanged": "Child workspaces changed. Review the workspace list and try again.",
       "childrenChangedClearPreserve": "Child workspaces changed. Clear this option to review deletion.",
-      "detachFailed": "Could not detach all child workspaces. The parent was not deleted. {{error}}",
       "loss": {
         "changes_one": "{{count}} uncommitted change",
         "changes_other": "{{count}} uncommitted changes",
@@ -27735,7 +27741,9 @@
       "lockedNoReason": "Locked by Git. Run git worktree unlock <worktree-path>, then retry.",
       "reason": {
         "submodulesNoForce": "This workspace has submodules."
-      }
+      },
+      "notDeletedChildrenChanged": "Workspace not deleted: its child workspaces changed while this was open. Try again.",
+      "notDeletedChildrenUpdateFailed": "Workspace not deleted: couldn't update its child workspaces. Try again."
     }
   },
   "projectBoard": {
@@ -34012,6 +34020,14 @@
       "open": "Open",
       "alwaysAllow": "Always allow {{host}}",
       "cancel": "Cancel"
+    }
+  },
+  "orcaProfiles": {
+    "reopenNotice": {
+      "okButton": "OK",
+      "detail": "Reopen Orca to finish.",
+      "switchedTitle": "Profile switched",
+      "movedTitle": "Project moved"
     }
   }
 }
