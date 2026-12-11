@@ -1,6 +1,13 @@
 import type { ChildProcessWithoutNullStreams } from 'node:child_process'
 import type { spawnProcess } from '@orca/process-host'
-export type MenuBarAction = 'open' | 'settings' | 'updates' | 'quit-completely' | 'quit'
+export type MenuBarAction =
+  | 'open'
+  | 'open-dashboard'
+  | 'toggle-autostart'
+  | 'settings'
+  | 'updates'
+  | 'quit-completely'
+  | 'quit'
 export type MenuBarItem = {
   id?: MenuBarAction
   label?: string
@@ -22,7 +29,15 @@ export type MenuBarSnapshot = {
 export type MenuBarState = { menu: MenuBarItem[]; build: () => MenuBarSnapshot }
 
 export const FRAME_LIMIT = 256 * 1024
-const ACTIONS = new Set(['open', 'settings', 'updates', 'quit-completely', 'quit'])
+const ACTIONS = new Set([
+  'open',
+  'open-dashboard',
+  'toggle-autostart',
+  'settings',
+  'updates',
+  'quit-completely',
+  'quit'
+])
 type Message =
   | { type: 'ready' }
   | { type: 'applied' | 'applying' | 'deferred' | 'pong'; id: number }

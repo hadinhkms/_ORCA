@@ -21,6 +21,7 @@ import {
   setMacMenuBarIconVisible,
   type SystemTrayOptions
 } from '../../tray/system-tray'
+import { buildSystemTrayHostOptions } from './system-tray-host-options'
 import { loadCachedRolloutConfig } from '../../updater/rollout/rollout-flags'
 import { ensureAutoUpdaterConfigured } from '../../updater/lifecycle/main-window-updater'
 import {
@@ -237,6 +238,7 @@ export function getSystemTrayOptions(): SystemTrayOptions | null {
     devInstanceLabel: state.devInstanceIdentity?.devLabel ?? null,
     installId: store.getSettings().telemetry?.installId ?? null,
     onOpen: showMainWindowFromTray,
+    ...buildSystemTrayHostOptions(),
     onOpenSettings: openSettingsFromSystemMenu,
     onCheckForUpdates: () => {
       if (isWindowRevealBlocked()) {

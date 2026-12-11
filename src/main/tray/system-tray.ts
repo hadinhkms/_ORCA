@@ -2,10 +2,15 @@ import { Menu, Tray, nativeTheme, type NativeImage } from 'electron'
 import { deferAppKitSceneMutation } from '../window/desktop-integration/appkit-scene-mutation'
 import { createAppIconImage } from '../window/desktop-integration/app-icon'
 import { translateMain } from '../i18n/main-i18n'
-import { quitAndStopAllSessionsMenuText } from '../menu/app-menu-quit-item'
 import { composeTrayAttentionIcon, tintTrayTemplateForAttention } from './tray-attention-icon'
 import { createMacMenuBarImage, stampMacDevBadge } from './mac-menu-bar-image'
-import { MacMenuBarTray, waitForMacMenuBarRetirement, type TrayMenuItem } from './mac-menu-bar-tray'
+import { MacMenuBarTray, waitForMacMenuBarRetirement } from './mac-menu-bar-tray'
+import {
+  buildSystemTrayMenu,
+  formatWindowsTrayTooltip,
+  safeTrayMenuAction,
+  type SystemTrayMenuOptions
+} from './system-tray-menu'
 
 import type { MenuBarQACommand } from './mac-menu-bar-protocol'
 import {
@@ -19,23 +24,13 @@ import {
 
 export type SystemTray = Tray | MacMenuBarTray
 
-export type SystemTrayOptions = {
+export type SystemTrayOptions = SystemTrayMenuOptions & {
   /** App icon id from settings; the tray reuses the app icon image. */
   appIcon: unknown
   /** True for dev/unpackaged instances; shows a DEV marker on the tray. */
   isDevInstance: boolean
   /** Worktree/branch label identifying the dev instance, when known. */
   devInstanceLabel: string | null
-  /** Restore + show + focus the main window (recreating it if needed). */
-  onOpen: () => void
-  /** Restore the main window and open its Settings surface. */
-  onOpenSettings: () => void
-  /** Run the existing user-initiated update check. */
-  onCheckForUpdates: () => void
-  /** Caller must mark quit intent; serve-mode user Quit may close only desktop windows. */
-  onQuit: () => void
-  /** Confirm, then quit with every terminal session stopped; omitted where the item must not show (serve mode). */
-  onQuitAndStopAllSessions?: () => void
   /** Buckets the macOS menu-bar helper rollout. */
   installId: string | null
   onCreated?: () => void
@@ -149,17 +144,6 @@ function stopWatchingMacAppearance(): void {
   nativeThemeUpdatedListener = null
 }
 
-// Tray/menu listeners lack IPC promise guards; contain action failures rather than throw fatally into main.
-function safeMenuAction(action: () => void): () => void {
-  return () => {
-    try {
-      action()
-    } catch (error) {
-      console.error('[system-tray] menu action failed', error)
-    }
-  }
-}
-
 /** Create at most one Windows/macOS tray; Linux has none. */
 export function createSystemTray(opts: SystemTrayOptions): SystemTray | null {
   if (process.platform !== 'win32' && process.platform !== 'darwin') {
@@ -211,7 +195,7 @@ export function createSystemTray(opts: SystemTrayOptions): SystemTray | null {
   trayOptions = opts
   setTrayMenu(opts)
   if (process.platform === 'win32') {
-    tray.setToolTip(baseTooltip())
+    tray.setToolTip(formatWindowsTrayTooltip(baseTooltip(), opts.getHostPort?.() ?? null))
   } else {
     watchMacAppearance()
   }
@@ -228,7 +212,7 @@ function createNativeTray(image: NativeImage, opts: SystemTrayOptions): Tray {
     // Windows left-click restores the app; macOS uses its attached menu.
     nativeTray.on(
       'click',
-      safeMenuAction(() => opts.onOpen())
+      safeTrayMenuAction(() => opts.onOpen())
     )
   } else {
     markMacIconShown(true)
@@ -254,60 +238,16 @@ function replaceFailedHelperTray(failed: MacMenuBarTray, reason: 'fallback' | 'o
 }
 
 function setTrayMenu(opts: SystemTrayOptions): void {
-  const menu = buildTrayMenu(opts)
+  const menu = buildSystemTrayMenu(opts, {
+    baseTooltip: baseTooltip(),
+    showDevIndicator: devIndicator !== null,
+    onMenuMutated: rebuildSystemTrayMenu
+  })
   if (tray instanceof MacMenuBarTray) {
     tray.setMenu(menu)
   } else {
     tray?.setContextMenu(Menu.buildFromTemplate(menu))
   }
-}
-
-function buildTrayMenu(opts: SystemTrayOptions): TrayMenuItem[] {
-  return [
-    ...(devIndicator
-      ? ([
-          // Label dev trays by worktree/branch to distinguish concurrent instances.
-          { label: baseTooltip(), enabled: false },
-          { type: 'separator' }
-        ] satisfies TrayMenuItem[])
-      : []),
-    {
-      id: 'open',
-      label: translateMain('tray.openOrca', 'Open Orca'),
-      click: safeMenuAction(() => opts.onOpen())
-    },
-    { type: 'separator' },
-    // Share app-menu translation keys so tray labels cannot drift.
-    ...(process.platform === 'darwin'
-      ? ([
-          {
-            id: 'settings',
-            label: translateMain('menu.settings', 'Settings'),
-            click: safeMenuAction(() => opts.onOpenSettings())
-          },
-          {
-            id: 'updates',
-            label: translateMain('menu.checkForUpdates', 'Check for Updates...'),
-            click: safeMenuAction(() => opts.onCheckForUpdates())
-          },
-          { type: 'separator' }
-        ] satisfies TrayMenuItem[])
-      : []),
-    ...(opts.onQuitAndStopAllSessions
-      ? ([
-          {
-            id: 'quit-completely',
-            ...quitAndStopAllSessionsMenuText(),
-            click: safeMenuAction(opts.onQuitAndStopAllSessions)
-          }
-        ] satisfies TrayMenuItem[])
-      : []),
-    {
-      id: 'quit',
-      label: translateMain('tray.quit', 'Quit'),
-      click: safeMenuAction(() => opts.onQuit())
-    }
-  ]
 }
 
 /** Refreshes translated labels without recreating the tray or its actions. */
@@ -318,6 +258,9 @@ export function rebuildSystemTrayMenu(): void {
       return
     }
     setTrayMenu(trayOptions)
+    if (process.platform === 'win32') {
+      tray.setToolTip(formatWindowsTrayTooltip(baseTooltip(), trayOptions.getHostPort?.() ?? null))
+    }
     applyTrayImage()
   })
 }

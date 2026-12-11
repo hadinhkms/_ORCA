@@ -26,6 +26,7 @@ import {
 } from '../cloud-startup/main-process-connector-startup'
 import { mainProcessState as state } from '../main-process-state'
 import { logStartupMilestone } from '../diagnostics/startup-diagnostics'
+import { rebuildSystemTrayMenu } from '../../tray/system-tray'
 import { scheduleAgentLaunchRecordWarmup } from '../agent-accounts/agent-launch-record-warmup'
 import { beginChatJournalStartup, chatJournalHostServing } from './chat-journal-startup'
 
@@ -183,7 +184,9 @@ async function launchDesktopMode(
   ])
   scheduleAgentLaunchRecordWarmup(win)
   chatJournalHostServing()
-  if (!runtimeRpcStartResult.ok) {
+  if (runtimeRpcStartResult.ok) {
+    rebuildSystemTrayMenu()
+  } else {
     // Await i18n only for the failure dialog; parallel launch must not show English fallback to non-English users.
     void state.mainProcessI18nReady.then(async () => {
       const { showRuntimeRpcStartupFailureDialog } =

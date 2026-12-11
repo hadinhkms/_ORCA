@@ -3052,6 +3052,9 @@
   },
   "tray": {
     "openOrca": "Open Orca",
+    "openDashboard": "Open Dashboard",
+    "autostartEnabled": "✓ Auto-start Enabled",
+    "enableAutostart": "Enable Auto-start",
     "quit": "Quit",
     "minimizeNotice": {
       "body": "Orca is still running in the system tray"

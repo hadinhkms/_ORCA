@@ -70,18 +70,20 @@ export async function openMainWindow(options: MainWindowOpenOptions = {}): Promi
     (!state.hasOpenedMainWindow && argvRequestsBackgroundOpen(process.argv))
   const startInTray =
     options.startInTray ?? (!state.hasOpenedMainWindow && argvRequestsStartInTray(process.argv))
-  const { keybindings } = requireMainWindowServices({
-    store: state.store,
-    runtime: state.core.runtime,
-    stats: state.core.stats,
-    rateLimits: state.core.rateLimits,
-    automations: state.core.automations,
-    codexAccounts: state.core.codexAccounts,
-    codexRuntimeHome: state.core.codexRuntimeHome,
-    claudeAccounts: state.core.claudeAccounts,
-    claudeRuntimeAuth: state.core.claudeRuntimeAuth,
-    keybindings: state.core.keybindings
-  })
+  const keybindings = backendOwned
+    ? null
+    : requireMainWindowServices({
+        store: state.store,
+        runtime: state.core.runtime,
+        stats: state.core.stats,
+        rateLimits: state.core.rateLimits,
+        automations: state.core.automations,
+        codexAccounts: state.core.codexAccounts,
+        codexRuntimeHome: state.core.codexRuntimeHome,
+        claudeAccounts: state.core.claudeAccounts,
+        claudeRuntimeAuth: state.core.claudeRuntimeAuth,
+        keybindings: state.core.keybindings
+      }).keybindings
   if (process.platform === 'win32') {
     logStartupMilestone('acl-grant-start')
     ensureWindowsUserDataAclGrant(app.getPath('userData'), {

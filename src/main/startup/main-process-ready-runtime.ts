@@ -22,8 +22,9 @@ import { getStructuredAgentSessionHost } from '../native-chat/agent-session-wire
 import { recordProcessGoneCrash } from './main-window/main-window-lifecycle-flags'
 import { isGpuFallbackCrashCandidate } from '../crash-reporting/recovery/gpu-crash-fallback-decision'
 import { mainProcessState as state } from './main-process-state'
-import { isNativeUpdateInstallUnderWay } from '../updater/updater-service'
+import { isNativeUpdateInstallUnderWay } from '../updater/updater-service-slot'
 import { syncLaunchAtLoginSetting } from '../window/desktop-integration/launch-at-login'
+import { rebuildSystemTrayMenu } from '../tray/system-tray'
 import { initializeMainProcessObservers, startUsageBackend } from './main-process-observers'
 import { runAfterFirstWindowShown } from './main-window/first-window-deferral'
 import {
@@ -223,6 +224,7 @@ export async function initializeReadyRuntimeServices(): Promise<void> {
   store.onSettingsChanged((updates) => {
     if ('launchAtLogin' in updates) {
       void syncLaunchAtLoginSetting(updates.launchAtLogin === true)
+      rebuildSystemTrayMenu()
     }
   })
   await composeDesktopCore(state.core, {

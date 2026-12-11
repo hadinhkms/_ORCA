@@ -30,7 +30,7 @@ Function IsHostReady()
 End Function
 
 If Not IsHostReady() Then
-    cmd = "cmd.exe /c """"" & batPath & """ --run"""
+    cmd = WshShell.ExpandEnvironmentStrings("%ComSpec%") & " /d /c call """ & batPath & """ --run"
     WshShell.Run cmd, 0, False
     If shouldOpen Then
         WScript.Sleep 1500
