@@ -1164,6 +1164,17 @@
       "worktreeCardStyle": {
         "prFocused": "PR focused",
         "minimal": "Minimal"
+      },
+      "launchAtLogin": {
+        "title": "Launch at login",
+        "description": "Start Orca in the background when you log in so the server is ready. Click the app or tray icon to open the window.",
+        "keyword": {
+          "login": "login",
+          "startup": "startup",
+          "boot": "boot",
+          "autostart": "autostart",
+          "server": "server"
+        }
       }
     },
     "browser": {

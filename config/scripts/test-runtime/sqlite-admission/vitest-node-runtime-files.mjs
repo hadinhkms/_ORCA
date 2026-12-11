@@ -2,6 +2,8 @@ import { findSqliteRuntimeTests } from './vitest-sqlite-runtime-scan.mjs'
 
 // SQLite publication, native bindings, worker IPC, socket liveness, and V8 retention use Node.
 const NODE_RUNTIME_INCLUDE = [
+  // Oxlint's RuleTester depends on raw transfer support, which Bun does not provide.
+  'src/anti-slop-plugin.test.ts',
   // Counts Node filesystem calls through live ESM builtins, matching Electron main.
   'src/shared/agent-hook-listener/claude-session-continuation.performance.test.ts',
   // The parse cache persists through node:sqlite.

@@ -1,10 +1,13 @@
 import { app } from 'electron'
 import type { CrashReportBreadcrumbData } from '../../../shared/crash-reporting/crash-reporting'
+import { WILL_QUIT_TEARDOWN_DEADLINE_MS } from '../../../shared/app-lifecycle/shutdown/quit-teardown-deadline'
 import { recordDurableCrashBreadcrumb } from '../../crash-reporting/breadcrumbs/durable-crash-breadcrumb'
 import { runWithLaunchPath } from '../shell-environment/hydrate-shell-path'
 import { getWindowsAdministratorRelaunchOptions } from '../../windows/windows-administrator-restart'
 import { writeRuntimeRestartMarker } from '../../runtime/rpc/server/runtime-restart-marker-file'
 import { getCanonicalUserDataPath } from '../../persistence/loading-store/user-data-path'
+import type { Store } from '../../persistence/loading-store/store'
+import { withinProfilePersistenceDeadline } from '../../orca-profiles/storage/profile-persistence-deadline'
 import {
   BACKGROUND_OPEN_ARG,
   START_IN_TRAY_ARG

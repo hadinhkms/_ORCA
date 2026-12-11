@@ -1,6 +1,6 @@
-import { mkdirSync, unlinkSync, writeFileSync } from 'node:fs'
+import { mkdir, unlink, writeFile } from 'node:fs/promises'
 import os from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { app } from 'electron'
 import { START_IN_TRAY_ARG } from '../../../shared/app-lifecycle/launch/background-open-argv'
 import { mainProcessState as state } from '../../startup/main-process-state'
@@ -18,20 +18,24 @@ function resolveLinuxAutostartPath(env: NodeJS.ProcessEnv = process.env): string
   return join(configRoot, 'autostart', 'orca.desktop')
 }
 
-function syncLinuxAutostart(enabled: boolean, execPath: string, env: NodeJS.ProcessEnv): void {
+async function syncLinuxAutostart(
+  enabled: boolean,
+  execPath: string,
+  env: NodeJS.ProcessEnv
+): Promise<void> {
   const desktopFilePath = resolveLinuxAutostartPath(env)
   if (!enabled) {
     try {
-      unlinkSync(desktopFilePath)
+      await unlink(desktopFilePath)
     } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
+      if (!(error instanceof Error && 'code' in error && error.code === 'ENOENT')) {
         throw error
       }
     }
     return
   }
   const targetExecutable = env.APPIMAGE?.trim() || execPath
-  mkdirSync(join(desktopFilePath, '..'), { recursive: true })
+  await mkdir(dirname(desktopFilePath), { recursive: true })
   const contents = [
     '[Desktop Entry]',
     'Type=Application',
@@ -41,36 +45,43 @@ function syncLinuxAutostart(enabled: boolean, execPath: string, env: NodeJS.Proc
     'X-GNOME-Autostart-enabled=true',
     ''
   ].join('\n')
-  writeFileSync(desktopFilePath, contents, 'utf8')
+  await writeFile(desktopFilePath, contents, 'utf8')
 }
+
+let launchAtLoginSync = Promise.resolve()
 
 /**
  * Registers or removes Orca as an OS login item so the desktop server starts in the tray on boot.
  * Only packaged desktop launches touch OS startup entries; dev, E2E, serve, and sidecar runs skip.
  */
-export function syncLaunchAtLoginSetting(enabled: boolean): void {
-  if (
-    !app.isPackaged ||
-    state.isServeMode ||
-    isBackgroundLaunch() ||
-    isOrcadSidecarLaunch() ||
-    Boolean(process.env.ORCA_E2E_USER_DATA_DIR)
-  ) {
-    return
-  }
-  try {
-    if (process.platform === 'linux') {
-      syncLinuxAutostart(enabled, process.execPath, process.env)
+export function syncLaunchAtLoginSetting(enabled: boolean): Promise<void> {
+  launchAtLoginSync = launchAtLoginSync.then(async () => {
+    if (
+      !app.isPackaged ||
+      state.isServeMode ||
+      isBackgroundLaunch() ||
+      isOrcadSidecarLaunch() ||
+      Boolean(process.env.ORCA_E2E_USER_DATA_DIR)
+    ) {
       return
     }
-    if (process.platform === 'win32' || process.platform === 'darwin') {
-      app.setLoginItemSettings({
-        openAtLogin: enabled,
-        ...(process.platform === 'win32' ? { path: process.execPath } : { openAsHidden: enabled }),
-        args: enabled ? [START_IN_TRAY_ARG] : []
-      })
+    try {
+      if (process.platform === 'linux') {
+        await syncLinuxAutostart(enabled, process.execPath, process.env)
+        return
+      }
+      if (process.platform === 'win32' || process.platform === 'darwin') {
+        app.setLoginItemSettings({
+          openAtLogin: enabled,
+          ...(process.platform === 'win32'
+            ? { path: process.execPath }
+            : { openAsHidden: enabled }),
+          args: enabled ? [START_IN_TRAY_ARG] : []
+        })
+      }
+    } catch (error) {
+      console.warn('[startup] Failed to update launch-at-login setting:', error)
     }
-  } catch (error) {
-    console.warn('[startup] Failed to update launch-at-login setting:', error)
-  }
+  })
+  return launchAtLoginSync
 }

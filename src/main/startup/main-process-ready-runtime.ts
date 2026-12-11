@@ -12,6 +12,7 @@ import {
   readLiveProcessMetricDetails,
   startPreGoneCrashSampling
 } from '../crash-reporting/process-exits/process-gone-diagnostics'
+import { noteGpuProcessGone } from '../diagnostics/gpu-process-activity'
 import {
   setMainMemorySpikeCounts,
   setMainMemorySpikeProcessMetrics
@@ -208,7 +209,7 @@ export async function initializeReadyRuntimeServices(): Promise<void> {
   if (!store) {
     throw new Error('Store must be initialized before ready services')
   }
-  const codexRolloutReady = initializeSharedCodexServerRollout(
+  await initializeSharedCodexServerRollout(
     app.getVersion(),
     store.getSettings().telemetry?.installId ?? null
   )
@@ -218,10 +219,10 @@ export async function initializeReadyRuntimeServices(): Promise<void> {
       await import('./linux-runtime/linux-realtime-scheduling-guard')
     await refuseRealtimeSchedulingUnderZeroRtTime()
   }
-  syncLaunchAtLoginSetting(store.getSettings().launchAtLogin === true)
+  await syncLaunchAtLoginSetting(store.getSettings().launchAtLogin === true)
   store.onSettingsChanged((updates) => {
     if ('launchAtLogin' in updates) {
-      syncLaunchAtLoginSetting(updates.launchAtLogin === true)
+      void syncLaunchAtLoginSetting(updates.launchAtLogin === true)
     }
   })
   await composeDesktopCore(state.core, {
