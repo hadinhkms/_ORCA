@@ -140,7 +140,25 @@ export type AgentJournalResolution = {
   /** Read-time device description; never written back into the journal. */
   resolvedByDevice?: { kind: 'current' } | { kind: 'named'; name: string }
   resolvedAt: number | null
+  /** Why a cancelled prompt went unanswered. Absent on rows written before hosts recorded it. */
+  cancelCause?: AgentJournalPromptCancelCause
+  /** Orca handed a question's answer to the agent's input. Absent while that is unknown: before the
+   *  handoff, when it failed, and on rows written before hosts recorded it. A write that fails after
+   *  the handoff, in a relay or a later broken pipe, does not clear it. */
+  delivered?: true
 }
+
+/** dismissed: the person cancelled the card. aborted: the agent's side ended the request, and
+ *  Orca cannot tell whether the agent withdrew it, a Stop ended its turn, or the agent ended.
+ *  turnEnded / agentEnded: the asking turn or agent run ended first. restarted: a relaunch
+ *  swept it from the previous run. superseded: newer prompts pushed it past the pending cap. */
+export type AgentJournalPromptCancelCause =
+  | 'dismissed'
+  | 'aborted'
+  | 'turnEnded'
+  | 'agentEnded'
+  | 'restarted'
+  | 'superseded'
 
 export const AGENT_JOURNAL_PROMPT_INTENTS = [
   'allow_once',
