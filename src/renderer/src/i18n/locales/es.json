@@ -1869,7 +1869,7 @@
         "hideDetails": "Ocultar detalles",
         "showDetails": "Ver detalles",
         "hide": "Ocultar",
-        "details": "Detalles",
+        "details": "Info",
         "copyDetails": "Copiar detalles",
         "copied": "Copiado",
         "copyFailed": "No se pudieron copiar los detalles.",
@@ -4936,7 +4936,8 @@
               "def355ff38": "Se puede mergear",
               "e42c5bae67": "GitHub dice que este PR se puede mergear y los checks pasaron",
               "cbf0113af6": "GitHub dice que este PR se puede mergear",
-              "autoMergeOn": "Fusión automática activada"
+              "autoMergeOn": "Fusión automática activada",
+              "viewerMergeDenied": "Tu cuenta de GitHub no puede hacer merge en este repositorio"
             }
           }
         },
@@ -33457,7 +33458,12 @@
         "emptyBots": "No hay elementos de {{names}}",
         "emptyTitle": "Aún no hay elementos de este grupo",
         "filterNamed": "Filtrar elementos, filtrados por {{filter}}",
-        "filterBot": "Bot"
+        "filterBot": "Bot",
+        "filterShow": "Mostrar elementos de",
+        "filterEverywhere": "En todas partes",
+        "allClearInGroup": "Nada requiere tu atención en {{group}}",
+        "showEverywhere": "Mostrar en todas partes",
+        "sourceBotSettings": "Ajustes del bot"
       },
       "panel": {
         "membersMore": "Miembros: {{names}} y {{count}} más",

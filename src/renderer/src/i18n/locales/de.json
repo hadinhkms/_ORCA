@@ -5846,7 +5846,8 @@
               "def355ff38": "Merge möglich",
               "e42c5bae67": "Laut GitHub ist ein Merge dieses PRs möglich und die Checks sind bestanden",
               "cbf0113af6": "Laut GitHub ist ein Merge dieses PRs möglich",
-              "autoMergeOn": "Auto-Merge aktiviert"
+              "autoMergeOn": "Auto-Merge aktiviert",
+              "viewerMergeDenied": "Dein GitHub-Konto kann nicht in dieses Repository mergen"
             }
           }
         },
@@ -32639,7 +32640,12 @@
         "emptyBots": "Keine Elemente von {{names}}",
         "emptyTitle": "Noch keine Elemente aus dieser Gruppe",
         "filterNamed": "Elemente filtern, gefiltert nach {{filter}}",
-        "filterBot": "Bot"
+        "filterBot": "Bot",
+        "filterShow": "Elemente anzeigen aus",
+        "filterEverywhere": "Überall",
+        "allClearInGroup": "In {{group}} musst du gerade nichts tun",
+        "showEverywhere": "Überall anzeigen",
+        "sourceBotSettings": "Bot-Einstellungen"
       },
       "panel": {
         "membersMore": "Mitglieder: {{names}} und {{count}} weitere",

@@ -5555,7 +5555,8 @@
               "def355ff38": "Peut merger",
               "e42c5bae67": "GitHub indique que cette PR peut merger et que les vérifications ont réussi",
               "cbf0113af6": "GitHub indique que cette PR peut merger",
-              "autoMergeOn": "Fusion automatique activée"
+              "autoMergeOn": "Fusion automatique activée",
+              "viewerMergeDenied": "Votre compte GitHub ne peut pas merger dans ce dépôt"
             }
           }
         },
@@ -33014,7 +33015,12 @@
         "emptyBots": "Aucun élément de {{names}}",
         "emptyTitle": "Aucun élément de ce groupe pour l’instant",
         "filterNamed": "Filtrer les éléments, filtre actif : {{filter}}",
-        "filterBot": "Bot"
+        "filterBot": "Bot",
+        "filterShow": "Afficher les éléments de",
+        "filterEverywhere": "Partout",
+        "allClearInGroup": "Rien à traiter dans {{group}}",
+        "showEverywhere": "Afficher partout",
+        "sourceBotSettings": "Paramètres du bot"
       },
       "panel": {
         "membersMore": "Membres : {{names}} et {{count}} de plus",

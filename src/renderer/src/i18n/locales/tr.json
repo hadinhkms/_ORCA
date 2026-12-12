@@ -2805,7 +2805,7 @@
         "hideDetails": "Ayrıntıları gizle",
         "showDetails": "Ayrıntıları göster",
         "hide": "Gizle",
-        "details": "Ayrıntılar",
+        "details": "Detay",
         "copyDetails": "Ayrıntıları kopyala",
         "copied": "Kopyalandı",
         "copyFailed": "Ayrıntılar kopyalanamadı.",
@@ -5846,7 +5846,8 @@
               "def355ff38": "Merge edilebilir",
               "e42c5bae67": "GitHub bu PR'ın merge edilebileceğini ve kontrollerin başarıyla tamamlandığını söylüyor",
               "cbf0113af6": "GitHub bu PR'ın merge edilebileceğini söylüyor",
-              "autoMergeOn": "Otomatik merge açık"
+              "autoMergeOn": "Otomatik merge açık",
+              "viewerMergeDenied": "GitHub hesabınız bu repository'ye merge edemez"
             }
           }
         },
@@ -31770,7 +31771,12 @@
         "emptyBots": "{{names}} tarafından oluşturulmuş öğe yok",
         "emptyTitle": "Bu gruptan henüz öğe yok",
         "filterNamed": "Öğeleri filtrele · Geçerli filtre: {{filter}}",
-        "filterBot": "Bot"
+        "filterBot": "Bot",
+        "filterShow": "Öğeleri şuradan göster",
+        "filterEverywhere": "Her yerde",
+        "allClearInGroup": "{{group}} grubunda sizi bekleyen bir şey yok",
+        "showEverywhere": "Her yerde göster",
+        "sourceBotSettings": "Bot ayarları"
       },
       "panel": {
         "membersMore": "Üyeler: {{names}} ve {{count}} kişi daha",

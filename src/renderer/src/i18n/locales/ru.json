@@ -6068,7 +6068,8 @@
               "def355ff38": "Можно слить",
               "e42c5bae67": "По данным GitHub, PR можно слить и проверки пройдены",
               "cbf0113af6": "По данным GitHub, PR можно слить",
-              "autoMergeOn": "Автослияние включено"
+              "autoMergeOn": "Автослияние включено",
+              "viewerMergeDenied": "Ваша учётная запись GitHub не может выполнять слияние в этот репозиторий"
             }
           }
         },
@@ -32970,7 +32971,12 @@
         "emptyBots": "Нет элементов от {{names}}",
         "emptyTitle": "Элементов от этой группы пока нет",
         "filterNamed": "Фильтр элементов, отфильтровано по: {{filter}}",
-        "filterBot": "Бот"
+        "filterBot": "Бот",
+        "filterShow": "Показывать элементы из",
+        "filterEverywhere": "Везде",
+        "allClearInGroup": "В {{group}} ничто не требует вашего внимания",
+        "showEverywhere": "Показать везде",
+        "sourceBotSettings": "Настройки бота"
       },
       "panel": {
         "membersMore": "Участники: {{names}} и ещё {{count}}",
