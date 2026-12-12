@@ -16,6 +16,7 @@ import {
 export type AppRelaunchReason =
   | 'admin-restart'
   | 'gpu-fallback'
+  | 'installed-bundle-replaced'
   | 'profile-switch'
   | 'profile-transfer'
   | 'renderer-request'
@@ -30,12 +31,8 @@ export function relaunchApp(
   // Persist the cause before relaunch can exit this process.
   recordDurableCrashBreadcrumb('app_relaunch_requested', { ...data, reason })
   try {
-    // Typed void, but Electron returns false when it cannot start the relauncher.
-    const registered: unknown = runWithLaunchPath(() =>
-      app.relaunch(options ?? defaultRelaunchOptions())
-    )
-    if (registered === false) {
-      throw new Error('Electron could not register the relaunch')
+    if (!runWithLaunchPath(() => appImageAwareRelaunch(options ?? defaultRelaunchOptions()))) {
+      throw new Error('Orca could not register the relaunch')
     }
   } catch (error) {
     const cause = error instanceof Error ? error.name : typeof error
