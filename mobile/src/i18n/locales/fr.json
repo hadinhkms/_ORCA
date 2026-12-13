@@ -4133,6 +4133,7 @@
     },
     "queuedMessageCardRow": {
       "images_many": "{{count}} images",
+      "automation": "Automatisation",
       "images_one": "{{count}} image",
       "images_other": "{{count}} images",
       "moreActions": "Plus d'actions",
@@ -6752,7 +6753,7 @@
         "bar": {
           "tooltip": {
             "claudeNoUsageFromHost": "Aucun usage depuis {{server}}",
-            "remoteOwnerNotConfigured": "Non configuré sur {{server}}",
+            "remoteOwnerNotConfigured": "Non configuré",
             "claudeUnknownOnHost": "L’usage de Claude n’est pas disponible depuis {{server}}. Il n’y est peut-être pas connecté, ou il utilise peut-être la facturation par clé API.",
             "remoteOwnerSignInSavedHere": "Sa connexion est enregistrée uniquement sur cet ordinateur.",
             "f8b8dbed85": "Utilisation indisponible",
@@ -8914,7 +8915,10 @@
         "off": "Désactivé",
         "suggested": "Suggéré · {{when}}",
         "memoryIndex": "Son index de mémoire, avec les notes partagées",
-        "flagIn": "{{flag}} dans {{where}}"
+        "flagIn": "{{flag}} dans {{where}}",
+        "files_one": "{{count}} fichier",
+        "files_many": "{{count}} fichiers",
+        "files_other": "{{count}} fichiers"
       },
       "lines": "{{count}} lignes",
       "backToSharing": "Retour au partage",
