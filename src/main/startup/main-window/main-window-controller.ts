@@ -24,7 +24,6 @@ import {
 import { setTrayAttention } from '../../tray/system-tray'
 import { createSystemTrayDeferred } from './main-window-actions'
 import { showRendererRecoveryPrompt } from './main-window-renderer-recovery-prompt'
-import { attachMainWindowCoreServices } from './main-window-core-services'
 import { installMainWindowAgentStatusListeners } from './main-window-agent-status'
 import { mainProcessState as state } from '../main-process-state'
 import {
@@ -137,12 +136,21 @@ export async function openMainWindow(options: MainWindowOpenOptions = {}): Promi
       if (details.reason === 'launch-failed' && !state.isQuitting) {
         void recordRendererLaunchFailureProbe(details)
       }
+      // Only unplanned deaths: clean exits and expected reload teardown are not bundle mismatches.
+      if (
+        isCrashReportReason(details.reason) &&
+        getExpectedTeardownScope(webContentsId, false) === 'none'
+      ) {
+        void installedBundleRestart.onRendererExit()
+      }
     },
     shouldRecoverRenderer: (details, webContentsId) =>
+      !installedBundleRestart.isReloadSuppressed() &&
       shouldRecoverRendererAfterProcessGone({
         reason: details.reason,
         expectedTeardown: getExpectedTeardownScope(webContentsId, false)
       }),
+    subscribeRendererRecoveryResume: installedBundleRestart.onReloadHoldReleased,
     onRendererRecoveryExhausted: ({ details, recentRecoveryCount, cause, lowCommit, retry }) => {
       // Name non-breaker failures separately so diagnostics do not misreport an opened breaker.
       recordDurableCrashBreadcrumb(
@@ -239,6 +247,7 @@ export async function openMainWindow(options: MainWindowOpenOptions = {}): Promi
   const hostInitialization = Promise.withResolvers<void>()
   if (!backendOwned) {
     try {
+      const { attachMainWindowCoreServices } = await import('./main-window-core-services')
       await attachMainWindowCoreServices(window, {
         hostInitialization: hostInitialization.promise,
         markExpectedRendererReload,
