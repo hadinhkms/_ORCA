@@ -8,20 +8,44 @@ echo [%date% %time%] Bat dau dong bo Orca voi upstream...
 echo Thu muc repo: %cd%
 echo =======================================================
 
+REM Kiem tra xem repo co dang bi ket o merge/rebase/cherry-pick chua hoan tat hay khong
+set "GIT_DIR="
+for /f "tokens=*" %%g in ('git rev-parse --git-dir 2^>nul') do set "GIT_DIR=%%g"
+if "%GIT_DIR%"=="" goto :err_not_git
+
+set "GIT_IN_PROGRESS="
+if exist "%GIT_DIR%\MERGE_HEAD" set "GIT_IN_PROGRESS=merge"
+if exist "%GIT_DIR%\REBASE_HEAD" set "GIT_IN_PROGRESS=rebase"
+if exist "%GIT_DIR%\rebase-merge" set "GIT_IN_PROGRESS=rebase"
+if exist "%GIT_DIR%\rebase-apply" set "GIT_IN_PROGRESS=rebase"
+if exist "%GIT_DIR%\CHERRY_PICK_HEAD" set "GIT_IN_PROGRESS=cherry-pick"
+if not "%GIT_IN_PROGRESS%"=="" goto :err_in_progress
+
+git diff --name-only --diff-filter=U | findstr . >nul
+if not errorlevel 1 (
+    set "GIT_IN_PROGRESS=conflict"
+    goto :err_in_progress
+)
+
 REM Tu dong bo qua cac file cache/lock .gradle bi thay doi trong mobile/
 git checkout -- ":(glob)mobile/**/.gradle/**" >nul 2>&1
 
 set "DID_STASH=0"
 set "STASH_POP_ERR=0"
 
-git status --porcelain -- . ":(exclude)sync_upstream.bat" | findstr . >nul
+git status --porcelain -- . ":(exclude)sync_upstream.bat" ":(exclude)sync_upstream.vbs" | findstr . >nul
 if not errorlevel 1 (
     echo [0/4] Dang tam luu cac thay doi local ^(git stash -u^)...
-    git stash push -u -m "sync_upstream auto-stash" -- . ":(exclude)sync_upstream.bat"
+    set "STASH_BEFORE="
+    for /f "tokens=*" %%s in ('git rev-parse -q --verify refs/stash 2^>nul') do set "STASH_BEFORE=%%s"
+    git stash push -u -m "sync_upstream auto-stash" -- . ":(exclude)sync_upstream.bat" ":(exclude)sync_upstream.vbs"
     if errorlevel 1 goto :err_stash
-    set "DID_STASH=1"
+    set "STASH_AFTER="
+    for /f "tokens=*" %%s in ('git rev-parse -q --verify refs/stash 2^>nul') do set "STASH_AFTER=%%s"
+    if not "!STASH_AFTER!"=="" if not "!STASH_AFTER!"=="!STASH_BEFORE!" set "DID_STASH=1"
 )
 
+set "CURRENT_BRANCH="
 for /f "tokens=*" %%i in ('git branch --show-current') do set "CURRENT_BRANCH=%%i"
 if not "%CURRENT_BRANCH%"=="main" (
     echo Dang chuyen sang nhanh main tu %CURRENT_BRANCH%...
@@ -35,18 +59,25 @@ if errorlevel 1 goto :err_fetch_origin
 git fetch upstream
 if errorlevel 1 goto :err_fetch
 
-for /f "tokens=*" %%o in ('git rev-parse origin/main') do set "ORIGIN_REV=%%o"
-for /f "tokens=*" %%m in ('git merge-base HEAD origin/main') do set "ORIGIN_BASE_REV=%%m"
+set "ORIGIN_REV="
+set "ORIGIN_BASE_REV="
+for /f "tokens=*" %%o in ('git rev-parse origin/main 2^>nul') do set "ORIGIN_REV=%%o"
+for /f "tokens=*" %%m in ('git merge-base HEAD origin/main 2^>nul') do set "ORIGIN_BASE_REV=%%m"
+if "%ORIGIN_REV%"=="" goto :err_fetch_origin
 if not "%ORIGIN_BASE_REV%"=="%ORIGIN_REV%" (
     echo [2a/4] Dang merge origin/main vao main...
     git merge origin/main --no-edit
     if errorlevel 1 goto :err_merge_origin
 )
 
-for /f "tokens=*" %%a in ('git rev-parse HEAD') do set "LOCAL_REV=%%a"
-for /f "tokens=*" %%b in ('git rev-parse upstream/main') do set "UPSTREAM_REV=%%b"
+set "LOCAL_REV="
+set "UPSTREAM_REV="
+set "BASE_REV="
+for /f "tokens=*" %%a in ('git rev-parse HEAD 2^>nul') do set "LOCAL_REV=%%a"
+for /f "tokens=*" %%b in ('git rev-parse upstream/main 2^>nul') do set "UPSTREAM_REV=%%b"
+if "%UPSTREAM_REV%"=="" goto :err_fetch
 
-for /f "tokens=*" %%c in ('git merge-base HEAD upstream/main') do set "BASE_REV=%%c"
+for /f "tokens=*" %%c in ('git merge-base HEAD upstream/main 2^>nul') do set "BASE_REV=%%c"
 if "%BASE_REV%"=="%UPSTREAM_REV%" (
     echo [OK] Local main da dong bo voi upstream/main. Khong co commit moi can merge.
     goto :check_push
@@ -68,6 +99,17 @@ echo =======================================================
 echo [THANH CONG] Dong bo hoan tat luc %date% %time%!
 echo =======================================================
 goto :end
+
+:err_not_git
+echo [LOI] Thu muc hien tai khong phai git repository!
+goto :error
+
+:err_in_progress
+echo [LOI] Repo dang bi ket o thao tac git chua hoan tat ^(%GIT_IN_PROGRESS%^)!
+echo Cac file dang bi conflict ^(neu co^):
+git diff --name-only --diff-filter=U
+echo Vui long hoan tat ^(git add ^&^& git commit^) hoac huy ^(git merge --abort^) truoc khi chay lai.
+goto :error
 
 :err_stash
 echo [LOI] Khong the stash cac thay doi local!

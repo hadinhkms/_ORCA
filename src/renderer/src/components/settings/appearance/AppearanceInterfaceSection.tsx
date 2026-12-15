@@ -118,7 +118,7 @@ export function AppearanceInterfaceSection({
     ...getTitlebarEntries(),
     ...getReduceVisualEffectsEntries(),
     ...getLaunchAtLoginEntries({ showLaunchAtLogin }),
-    ...getSystemTrayEntries({ showSystemTray: isDesktopWindows }),
+    ...getSystemTrayEntries({ showSystemTray: supportsSystemTray }),
     ...getMenuBarIconEntries({ showMenuBarIcon: isDesktopMac })
   ]
   const showAdvanced = !isSearching || matchesSettingsSearch(searchQuery, advancedEntries)
@@ -335,7 +335,7 @@ export function AppearanceInterfaceSection({
             </SearchableSetting>
           ) : null}
 
-          {isDesktopWindows ? (
+          {supportsSystemTray ? (
             <SearchableSetting
               title={t(
                 'auto.components.settings.AppearancePane.95a5581f66',
