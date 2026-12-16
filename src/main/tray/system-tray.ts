@@ -199,6 +199,7 @@ export function createSystemTray(opts: SystemTrayOptions): SystemTray | null {
     tray.setToolTip(formatWindowsTrayTooltip(baseTooltip(), opts.getHostPort?.() ?? null))
   } else {
     watchMacAppearance()
+    void pendingUpdaterSetupRegistration()?.then(rebuildSystemTrayMenu)
   }
   return tray
 }
