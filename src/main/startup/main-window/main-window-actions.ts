@@ -19,8 +19,6 @@ import {
   type SystemTrayOptions
 } from '../../tray/system-tray'
 import { buildSystemTrayHostOptions } from './system-tray-host-options'
-import { loadCachedRolloutConfig } from '../../updater/rollout/rollout-flags'
-import { ensureAutoUpdaterConfigured } from '../../updater/lifecycle/main-window-updater'
 import {
   focusExistingMainWindow,
   safelyRevealWindow

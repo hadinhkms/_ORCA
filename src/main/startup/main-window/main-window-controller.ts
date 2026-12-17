@@ -57,6 +57,8 @@ import {
 } from '../../window/activation/foreground-activation-policy'
 import { ORCA_DESKTOP_CORE_OWNER_IS_BACKEND } from '../../../shared/backend/desktop-core-owner-switch'
 import type { MainWindowOpenOptions } from '../../window/main-window/main-window-contracts'
+import { installedBundleRestart } from '../quit/installed-bundle-restart'
+import { isCrashReportReason } from '../../../shared/crash-reporting/crash-reporting'
 import {
   argvRequestsBackgroundOpen,
   argvRequestsStartInTray
