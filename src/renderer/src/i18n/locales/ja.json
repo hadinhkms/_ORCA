@@ -10301,7 +10301,6 @@
           "pairingQrError": "このペアリングコードを QR コードとして表示できませんでした。代わりに Orca Mobile にコピーしてください。",
           "pairingCodeReady": "ペアリングコードの準備完了",
           "copyPairingCode": "ペアリングコードをコピーする",
-          "diagnosticsCopied": "診断がコピーされました",
           "diagnosticsCopyFailed": "診断情報のコピーに失敗しました",
           "5e2c7a1f84": "スマートフォンのサイズを維持して再配置を防ぐか、デスクトップのサイズに戻します。後から変更するには、バナーの「復元」か「すべて復元」を使います。",
           "codeRefreshesAutomatically": "コードは自動的に更新されます。コピーしたコードは最大10分間有効です。",
@@ -16172,7 +16171,6 @@
             "c03d7c952f": "相手側で追加",
             "5b176fa431": "双方で削除",
             "31f6d46278": "未解決",
-            "2c417432b7": "ローカルで解決済み",
             "f3a8b2c1d0e5": "{{value0}} のタイトルを入力してください。",
             "e2b7a1c0d9f4": "{{value0}} の作成に失敗しました",
             "hugeRepoIgnorePrompt": "このリポジトリにはアクティブな変更が多すぎます。「{{value0}}」を .gitignore に追加しますか？",
@@ -17812,7 +17810,6 @@
           "4c8bd11c1a": "ペアリングコードの生成に失敗しました",
           "4e1eb5d55c": "デバイスの取り消しに失敗しました",
           "255372e6e8": "デバイスが取り消されました",
-          "diagnosticsCopied": "診断がコピーされました",
           "diagnosticsCopyFailed": "診断情報のコピーに失敗しました"
         },
         "MobilePageToolbar": {
@@ -25855,10 +25852,11 @@
       "pane": {
         "CloseTerminalDialog": {
           "stopChatAgentTitle": "このチャットの Agent を停止しますか?",
+          "stopNamedChatAgentTitle": "このチャットの {{agent}} を停止しますか？",
           "stopAgentInWorkspaceTitle": "「{{name}}」の Agent を停止しますか?",
+          "stopNamedAgentInWorkspaceTitle": "「{{name}}」の {{agent}} を停止しますか？",
           "stopRunningCommandTitle": "実行中のコマンドを停止しますか?",
-          "agentWorkStops": "現在の作業は停止し、再開されません。",
-          "stopAgentSentence": "Agent を停止",
+          "stop": "停止",
           "stopAndClose": "停止して閉じる"
         }
       }
@@ -28470,7 +28468,6 @@
     "inputAriaLabel": "ターミナル入力",
     "close": {
       "queuedTitle": "これらのタブでの作業を停止しますか？",
-      "queuedWarning": "確認をオフにすると、保留中のすべての終了リクエストに適用されます。",
       "stopAll": "全 {{total}} タブを停止",
       "chat": "チャット"
     },
@@ -30047,8 +30044,8 @@
     "searchAllModelsAndAgents": "すべてのモデルと Agent を検索",
     "moreModelsWithCount": "その他のモデル ({{total}})",
     "select": "Agent を選択",
-    "promptPlaceholder": "プロンプトを追加 (オプション): / でスキル、@ でファイル",
-    "promptPlaceholderFilesOnly": "プロンプトを追加 (オプション): @ でファイル",
+    "launchPromptPlaceholder": "{{agent}} に何を依頼しますか？ / でスキル、@ でファイル",
+    "launchPromptPlaceholderFilesOnly": "{{agent}} に何を依頼しますか？ @ でファイル",
     "workspaceStartupFailed": "{{agent}} を起動できませんでした。この設定の引数を確認して再試行してください。",
     "sameAsTextDefault": "デフォルトと同じ · {{value0}}",
     "effortDefault": "既定",
@@ -30065,8 +30062,6 @@
     "installAgent": "{{agent}} をインストール",
     "chatTag": "（チャット）",
     "agents": "Agent",
-    "openAsChat": "チャットとして開く",
-    "openAsTerminal": "ターミナルとして開く",
     "useAgentDefault": "{{agent}} のデフォルト",
     "searchAllModelsAndAgentsEllipsis": "すべてのモデルと Agent を検索…",
     "searchAllModelsAndAgentsPlaceholder": "すべての Agent とモデルを検索…",
@@ -30341,9 +30336,6 @@
       "wayBack": "当面 WSL プロジェクトを Windows から開くには、設定で WSL ホストをオフにしてから Orca を再起動してください。",
       "restart": "Orca を再起動",
       "openSettings": "WSL ホストの設定を開く"
-    },
-    "undo": {
-      "spawnFenced": "このプロジェクトはこのコンピュータへ戻している途中です。ターミナルはここで起動されます。"
     }
   },
   "automations": {
@@ -35073,13 +35065,15 @@
       "add": "bots やグループチャットを追加",
       "delete": "フォルダーを削除",
       "keep": "「{{name}}」を削除しますか？bots とグループチャットは最上位に戻ります。会話はすべて保持されます。",
+      "destination": "移動先",
       "moveInto": "選択した項目を「{{name}}」に移動します。",
       "moveCount": "選択した項目を新しいフォルダーに移動します ({{count}})。",
-      "explain": "フォルダーは、このデバイスのサイドバーを整理するためだけのものです。",
+      "explain": "関連する bots とグループチャットをサイドバーでまとめます。",
       "name": "フォルダー名",
       "conflict": "この名前はすでに使用されています。",
       "stale": "変更を適用できませんでした。フォルダーを開き直して、もう一度お試しください。",
       "moveSelected": "移動 ({{count}})",
+      "moveEmpty": "移動",
       "create": "フォルダーを作成",
       "noColor": "色なし",
       "missing": "移動先のフォルダーはもう存在しません。",
@@ -35092,13 +35086,15 @@
       "formats": "PNG、JPEG、WebP（10 MB まで）",
       "local": "このコンピュータ",
       "find": "bots とグループチャットを検索",
-      "noMatches": "一致なし",
       "noMore": "ほかに利用できる bots やグループチャットはありません。",
       "move": "フォルダーに移動",
       "up": "上へ移動",
       "down": "下へ移動",
       "one": "要対応 1 件",
       "many": "要対応 {{count}} 件",
+      "items_other": "{{count}} 件",
+      "items_one": "{{count}} 件",
+      "size_other": "ボット {{count}} 件",
       "options": "{{name}} のオプション",
       "newChat": "新規グループチャット",
       "createMenu": "新しい bot、グループチャット、フォルダー",

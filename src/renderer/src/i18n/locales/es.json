@@ -10500,7 +10500,6 @@
           "pairingQrError": "Este código de emparejamiento no se pudo representar como código QR. Cópialo en Orca Mobile.",
           "pairingCodeReady": "Código de emparejamiento listo",
           "copyPairingCode": "Copiar código de emparejamiento",
-          "diagnosticsCopied": "Diagnóstico copiado",
           "diagnosticsCopyFailed": "No se pudieron copiar los diagnósticos",
           "5e2c7a1f84": "Conserva el tamaño del teléfono para evitar reorganizar el contenido o restaura el tamaño de escritorio. Usa Restaurar o Restaurar todo en el aviso para cambiarlo después.",
           "codeRefreshesAutomatically": "El código se actualiza automáticamente. Un código copiado funciona hasta 10 minutos.",
@@ -16431,7 +16430,6 @@
             "c03d7c952f": "añadido por ellos",
             "5b176fa431": "ambos eliminados",
             "31f6d46278": "Sin resolver",
-            "2c417432b7": "Resuelto localmente",
             "f3a8b2c1d0e5": "Ingresa un título para {{value0}}.",
             "e2b7a1c0d9f4": "No se pudo crear {{value0}}",
             "hugeRepoIgnorePrompt": "Este repositorio tiene demasiados cambios activos. ¿Agregar \"{{value0}}\" a .gitignore?",
@@ -18105,7 +18103,6 @@
           "4c8bd11c1a": "No se pudo generar el código de emparejamiento",
           "4e1eb5d55c": "No se pudo revocar el dispositivo",
           "255372e6e8": "Dispositivo revocado",
-          "diagnosticsCopied": "Diagnóstico copiado",
           "diagnosticsCopyFailed": "No se pudieron copiar los diagnósticos"
         },
         "MobilePageToolbar": {
@@ -26314,10 +26311,11 @@
       "pane": {
         "CloseTerminalDialog": {
           "stopChatAgentTitle": "¿Detener el agente de este chat?",
+          "stopNamedChatAgentTitle": "¿Detener {{agent}} en este chat?",
           "stopAgentInWorkspaceTitle": "¿Detener el agente de «{{name}}»?",
+          "stopNamedAgentInWorkspaceTitle": "¿Detener {{agent}} en «{{name}}»?",
           "stopRunningCommandTitle": "¿Detener el comando en ejecución?",
-          "agentWorkStops": "Su trabajo actual se detiene y no se reanudará.",
-          "stopAgentSentence": "Detener agente",
+          "stop": "Detener",
           "stopAndClose": "Detener y cerrar"
         }
       }
@@ -28578,8 +28576,7 @@
     "inputAriaLabel": "Entrada de terminal",
     "close": {
       "queuedTitle": "¿Detener el trabajo en estas pestañas?",
-      "queuedWarning": "Desactivar las confirmaciones afecta a todas las solicitudes de cierre pendientes.",
-      "stopAll": "Detener todas las pestañas ({{total}})",
+      "stopAll": "Detener las {{total}}",
       "chat": "Chat"
     },
     "find": {
@@ -30638,8 +30635,8 @@
     "searchAllModelsAndAgents": "Buscar en todos los modelos y agentes",
     "moreModelsWithCount": "Más modelos ({{total}})",
     "select": "Seleccionar agente",
-    "promptPlaceholder": "Agregar un prompt (opcional): / para skills, @ para archivos",
-    "promptPlaceholderFilesOnly": "Agregar un prompt (opcional): @ para archivos",
+    "launchPromptPlaceholder": "¿Qué debe hacer {{agent}}? / para skills, @ para archivos",
+    "launchPromptPlaceholderFilesOnly": "¿Qué debe hacer {{agent}}? @ para archivos",
     "workspaceStartupFailed": "No se pudo iniciar {{agent}}. Comprueba los argumentos de esta configuración e inténtalo de nuevo.",
     "sameAsTextDefault": "Igual que el predeterminado · {{value0}}",
     "effortDefault": "Predeterminado",
@@ -30657,8 +30654,6 @@
     "installAgent": "Instalar {{agent}}",
     "chatTag": "(Chat)",
     "agents": "Agentes",
-    "openAsChat": "Abrir como chat",
-    "openAsTerminal": "Abrir como terminal",
     "useAgentDefault": "Predeterminado de {{agent}}",
     "searchAllModelsAndAgentsEllipsis": "Buscar todos los modelos y agentes…",
     "searchAllModelsAndAgentsPlaceholder": "Buscar todos los agentes y modelos…",
@@ -30936,9 +30931,6 @@
       "wayBack": "Para abrir proyectos de WSL desde Windows por ahora, desactiva los hosts de WSL en Configuración y luego reinicia Orca.",
       "restart": "Reiniciar Orca",
       "openSettings": "Abrir la configuración de hosts de WSL"
-    },
-    "undo": {
-      "spawnFenced": "Este proyecto se está moviendo de vuelta a este equipo; sus terminales se inician aquí."
     }
   },
   "automations": {
@@ -35657,13 +35649,15 @@
       "add": "Añadir bots o chats de grupo",
       "delete": "Eliminar carpeta",
       "keep": "¿Eliminar “{{name}}”? Los bots y los chats de grupo vuelven al nivel superior. Se conservan todas las conversaciones.",
+      "destination": "Mover a",
       "moveInto": "Mueve los elementos seleccionados a “{{name}}”.",
       "moveCount": "Mueve la selección a una carpeta nueva ({{count}}).",
-      "explain": "Las carpetas solo organizan tu barra lateral en este dispositivo.",
+      "explain": "Mantén juntos en la barra lateral los bots y chats de grupo relacionados.",
       "name": "Nombre de la carpeta",
       "conflict": "Este nombre ya está en uso.",
       "stale": "No se pudo aplicar el cambio. Vuelve a abrir la carpeta e inténtalo de nuevo.",
       "moveSelected": "Mover ({{count}})",
+      "moveEmpty": "Mover",
       "create": "Crear carpeta",
       "noColor": "Sin color",
       "missing": "La carpeta de destino ya no existe.",
@@ -35676,13 +35670,18 @@
       "formats": "PNG, JPEG o WebP, hasta 10 MB",
       "local": "Este equipo",
       "find": "Buscar bots y chats de grupo",
-      "noMatches": "Sin coincidencias",
       "noMore": "No hay otros bots ni chats de grupo disponibles.",
       "move": "Mover a una carpeta",
       "up": "Subir",
       "down": "Bajar",
       "one": "1 te necesita",
       "many": "{{count}} te necesitan",
+      "size_one": "{{count}} bot",
+      "items_one": "{{count}} elemento",
+      "items_other": "{{count}} elementos",
+      "items_many": "{{count}} elementos",
+      "size_other": "{{count}} bots",
+      "size_many": "{{count}} bots",
       "options": "Opciones de {{name}}",
       "newChat": "Nuevo chat de grupo",
       "createMenu": "Nuevo bot, chat de grupo o carpeta",

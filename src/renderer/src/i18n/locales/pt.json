@@ -10337,7 +10337,6 @@
           "pairingQrError": "Este código de pareamento não pôde ser renderizado como código QR. Em vez disso, cole-o no Orca Mobile.",
           "pairingCodeReady": "Código de pareamento pronto",
           "copyPairingCode": "Copiar código de pareamento",
-          "diagnosticsCopied": "Diagnósticos copiados",
           "diagnosticsCopyFailed": "Falha ao copiar diagnósticos",
           "5e2c7a1f84": "Mantenha o tamanho do celular para evitar redistribuir o texto ou restaure o tamanho do desktop. Use Restaurar ou Restaurar todos no banner para redimensionar depois.",
           "codeRefreshesAutomatically": "O código é atualizado automaticamente. Um código copiado funciona por até 10 minutos.",
@@ -13496,7 +13495,6 @@
             "c03d7c952f": "adicionado por eles",
             "5b176fa431": "ambos excluídos",
             "31f6d46278": "Não resolvido",
-            "2c417432b7": "Resolvido localmente",
             "f3a8b2c1d0e5": "Digite um título para {{value0}}.",
             "e2b7a1c0d9f4": "Falha ao criar {{value0}}",
             "hugeRepoIgnorePrompt": "Este repositório tem muitas alterações ativas. Adicionar \"{{value0}}\" ao .gitignore?",
@@ -20848,7 +20846,6 @@
           "4c8bd11c1a": "Falha ao gerar o código de pareamento",
           "4e1eb5d55c": "Falha ao revogar o dispositivo",
           "255372e6e8": "Dispositivo revogado",
-          "diagnosticsCopied": "Diagnósticos copiados",
           "diagnosticsCopyFailed": "Falha ao copiar os diagnósticos"
         },
         "MobileRelayMintFailureNotice": {
@@ -28306,10 +28303,11 @@
       "pane": {
         "CloseTerminalDialog": {
           "stopChatAgentTitle": "Parar o agente neste chat?",
+          "stopNamedChatAgentTitle": "Parar {{agent}} neste chat?",
           "stopAgentInWorkspaceTitle": "Parar o agente em “{{name}}”?",
+          "stopNamedAgentInWorkspaceTitle": "Parar {{agent}} em “{{name}}”?",
           "stopRunningCommandTitle": "Parar o comando em execução?",
-          "agentWorkStops": "O trabalho atual para e não será retomado.",
-          "stopAgentSentence": "Parar agente",
+          "stop": "Parar",
           "stopAndClose": "Parar e fechar"
         }
       }
@@ -28615,8 +28613,7 @@
     "inputAriaLabel": "Entrada do terminal",
     "close": {
       "queuedTitle": "Interromper o trabalho nestas abas?",
-      "queuedWarning": "Desativar as confirmações afeta todos os pedidos de fechamento pendentes.",
-      "stopAll": "Interromper as {{total}} abas",
+      "stopAll": "Parar as {{total}}",
       "chat": "Chat"
     },
     "find": {
@@ -30569,8 +30566,8 @@
     "searchAllModelsAndAgents": "Pesquisar todos os modelos e agentes",
     "moreModelsWithCount": "Mais modelos ({{total}})",
     "select": "Selecionar agente",
-    "promptPlaceholder": "Adicione um prompt (opcional): / para skills, @ para arquivos",
-    "promptPlaceholderFilesOnly": "Adicione um prompt (opcional): @ para arquivos",
+    "launchPromptPlaceholder": "O que {{agent}} deve fazer? / para skills, @ para arquivos",
+    "launchPromptPlaceholderFilesOnly": "O que {{agent}} deve fazer? @ para arquivos",
     "workspaceStartupFailed": "Não foi possível iniciar {{agent}}. Verifique os argumentos desta configuração e tente novamente.",
     "sameAsTextDefault": "Igual ao padrão · {{value0}}",
     "effortDefault": "Padrão",
@@ -30588,8 +30585,6 @@
     "installAgent": "Instalar {{agent}}",
     "chatTag": "(Chat)",
     "agents": "Agentes",
-    "openAsChat": "Abrir como chat",
-    "openAsTerminal": "Abrir como terminal",
     "useAgentDefault": "Padrão de {{agent}}",
     "searchAllModelsAndAgentsEllipsis": "Buscar todos os modelos e agentes…",
     "searchAllModelsAndAgentsPlaceholder": "Buscar todos os agentes e modelos…",
@@ -30867,9 +30862,6 @@
       "wayBack": "Para abrir projetos do WSL pelo Windows por enquanto, desative os hosts do WSL nas Configurações e depois reinicie o Orca.",
       "restart": "Reiniciar o Orca",
       "openSettings": "Abrir configurações de hosts do WSL"
-    },
-    "undo": {
-      "spawnFenced": "Este projeto está sendo movido de volta para este computador; seus terminais iniciam aqui."
     }
   },
   "automations": {
@@ -35588,13 +35580,15 @@
       "add": "Adicionar bots ou chats em grupo",
       "delete": "Excluir pasta",
       "keep": "Excluir “{{name}}”? Os bots e chats em grupo voltam ao nível superior. Todas as conversas são mantidas.",
+      "destination": "Mover para",
       "moveInto": "Mova os itens selecionados para “{{name}}”.",
       "moveCount": "Mova a seleção para uma nova pasta ({{count}}).",
-      "explain": "As pastas só organizam sua barra lateral neste dispositivo.",
+      "explain": "Mantenha bots e chats em grupo relacionados juntos na barra lateral.",
       "name": "Nome da pasta",
       "conflict": "Este nome já está em uso.",
       "stale": "Não foi possível aplicar a alteração. Reabra a pasta e tente novamente.",
       "moveSelected": "Mover ({{count}})",
+      "moveEmpty": "Mover",
       "create": "Criar pasta",
       "noColor": "Sem cor",
       "missing": "A pasta de destino não existe mais.",
@@ -35607,13 +35601,18 @@
       "formats": "PNG, JPEG ou WebP, até 10 MB",
       "local": "Este computador",
       "find": "Buscar bots e chats em grupo",
-      "noMatches": "Nenhuma correspondência",
       "noMore": "Não há outros bots nem chats em grupo disponíveis.",
       "move": "Mover para pasta",
       "up": "Mover para cima",
       "down": "Mover para baixo",
       "one": "1 precisa de você",
       "many": "{{count}} precisam de você",
+      "size_one": "{{count}} bot",
+      "items_one": "{{count}} item",
+      "items_other": "{{count}} itens",
+      "items_many": "{{count}} itens",
+      "size_other": "{{count}} bots",
+      "size_many": "{{count}} bots",
       "options": "Opções de {{name}}",
       "newChat": "Novo chat em grupo",
       "createMenu": "Novo bot, chat em grupo ou pasta",
