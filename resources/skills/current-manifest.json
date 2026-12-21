@@ -34,6 +34,22 @@
       ]
     },
     {
+      "name": "master-process",
+      "sourcePath": "skills/master-process",
+      "packageDigest": "9fbb8fc54b67d1494d11fad629e5698b2e53bb19d296613686148574ab3fd82e",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "size": 3553,
+          "executable": false,
+          "classification": "text",
+          "exactSha256": "9467eae13ab50a88d49f5112b600fa22a86e136bd58aa489a53cc426d5067dfd",
+          "textNormalizedSha256": "9467eae13ab50a88d49f5112b600fa22a86e136bd58aa489a53cc426d5067dfd",
+          "identitySha256": "9467eae13ab50a88d49f5112b600fa22a86e136bd58aa489a53cc426d5067dfd"
+        }
+      ]
+    },
+    {
       "name": "orca-cli",
       "sourcePath": "skills/orca-cli",
       "packageDigest": "4df0d371e72223a64ba548dbc9acc54e9c25e67d4b209a0ae331efa0d0640058",

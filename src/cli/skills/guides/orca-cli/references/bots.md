@@ -22,6 +22,7 @@ Open a guide with `ORCA skills get orca-cli --reference <name>` only when the co
 | Slack cards | `slack-cards` | Block Kit JSON schema & examples (only when a chart, table, or visual comparison beats plain text) |
 | Setup & import | `google-setup`, `composio`, `bot-import` | Setting up Google from scratch, Composio apps/events, or importing a bot from another app |
 | Workers | `ORCA skills get orchestration` | Multi-worker specs, task DAGs, `--on <server>`, and worker recovery |
+| Master Process | `ORCA skills get master-process` | Process-WoW rules for code, QA, review, design or release work; hand each worker the same rule |
 
 ## Leaving a thread (`--leave-thread`)
 
