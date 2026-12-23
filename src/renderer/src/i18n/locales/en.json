@@ -1419,6 +1419,22 @@
         "prFocused": "PR focused",
         "minimal": "Minimal"
       },
+      "warpThemes": {
+        "couldNotReadFile": "Could not read file.",
+        "couldNotReadFolder": "Could not read folder.",
+        "depthLimitReached": "Nested folder depth limit reached.",
+        "fileLimitHit": "Only the first {{max}} theme files were scanned.",
+        "fileTooLarge": "File is too large to import ({{size}} bytes, limit {{limit}}).",
+        "folderEntryLimitHit": "Only the first {{max}} folder entries were scanned.",
+        "folderLimitHit": "Only the first {{max}} folders were scanned.",
+        "invalidSource": "Invalid Warp theme import source.",
+        "notAFile": "Not a file.",
+        "previewBudgetExpired": "Preview budget expired before local Warp theme folders could be scanned.",
+        "previewBudgetScanExpired": "Preview budget expired before all theme files were scanned.",
+        "selectedSource": "Selected Warp themes",
+        "singleTheme": "Warp theme",
+        "themesLabel": "Warp themes"
+      },
       "launchAtLogin": {
         "title": "Launch at login",
         "description": "Start Orca in the background when you log in so the server is ready. Click the app or tray icon to open the window.",
