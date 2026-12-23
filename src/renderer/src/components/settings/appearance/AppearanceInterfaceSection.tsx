@@ -322,9 +322,7 @@ export function AppearanceInterfaceSection({
             <SearchableSetting
               title={t('settings.appearance.launchAtLogin.title', 'Launch at login')}
               description={launchAtLoginEntry?.description}
-              keywords={
-                launchAtLoginEntry?.keywords ?? ['login', 'startup', 'boot', 'server', 'tray']
-              }
+              keywords={launchAtLoginEntry?.keywords}
             >
               <SettingsSwitchRow
                 label={t('settings.appearance.launchAtLogin.title', 'Launch at login')}
