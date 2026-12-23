@@ -1,5 +1,5 @@
-import { AcpAgentError } from '../transport/acp-errors'
 import type { AcpDialect } from '../acp-dialects/acp-dialect'
+import { isAcpAuthRequiredCodeError } from '../protocol/acp-session-call'
 import { acpAuthenticationRequired } from '../turns/acp-prompt-failure'
 import { AgentModelCatalogUnavailableError } from '../../native-chat/agent-model-catalog/agent-model-catalog-unavailable'
 
