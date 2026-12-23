@@ -10,8 +10,20 @@ import {
   BACKGROUND_OPEN_ARG,
   START_IN_TRAY_ARG
 } from '../../shared/app-lifecycle/launch/background-open-argv'
-
-const RESTART_LOCAL_TERMINALS_ARG = '--orca-restart-local-terminals-as-administrator'
+import { settledDaemonRestart } from '../daemon/providers/lifecycle/daemon-restart-state'
+import {
+  getHostDaemonLaunchSignal,
+  isHostShuttingDown,
+  isHostStoppingOrShuttingDown,
+  isHostUninstallFenced,
+  pendingHostQuitVeto,
+  pendingHostUninstallValidation
+} from '../startup/quit/host-shutdown-state'
+import {
+  clearElevatedTerminalRestart,
+  hasPendingElevatedTerminalRestart,
+  RESTART_LOCAL_TERMINALS_ARG
+} from './windows-terminal-restart-request'
 
 export function getWindowsAdministratorRelaunchOptions(): Electron.RelaunchOptions | undefined {
   if (

@@ -155,15 +155,38 @@ export abstract class RateLimitServiceFetchPolicy extends RateLimitServiceLiveUs
     )
   }
 
-  // Claude/Gemini Retry-After and Antigravity's interactive sign-in hold bind automated checks; user refreshes may pass.
+  // User refreshes can bypass automated Retry-After and interactive sign-in holds.
   protected shouldSkipAutomatedFetch(
     provider: ActiveRateLimitProvider,
     limits: ProviderRateLimits | null
   ): boolean {
     return (
-      (provider === 'claude' || provider === 'antigravity' || provider === 'gemini') &&
+      (provider === 'claude' ||
+        provider === 'antigravity' ||
+        provider === 'gemini' ||
+        provider === 'mistral-vibe') &&
       this.isRetryAfterActive(limits)
     )
+  }
+
+  protected resolveMistralVibeFetch(
+    settled: sibling.SettledProviderResult | null,
+    cycle: FetchAllCyclePrepared
+  ): ProviderRateLimits | null {
+    if (!this.isProviderUsageEnabled('mistral-vibe')) {
+      return providerDisabledUsageSnapshot('mistral-vibe')
+    }
+    if (cycle.providerSignals['mistral-vibe'].aborted) {
+      return this.state.mistralVibe
+    }
+    const previous = cycle.previousState.mistralVibe
+    if (!settled) {
+      // A Retry-After hold can outlast the monthly window.
+      return previous && withoutResetWindows(previous, Date.now())
+    }
+    const fresh = sibling.settleSiblingProviderResult('mistral-vibe', settled)
+    this.trackActiveFailureStreak('mistral-vibe', fresh)
+    return this.applyStalePolicy(fresh, previous)
   }
 
   protected resolveClaudeFetchApply(

@@ -22,6 +22,8 @@ import { getStructuredAgentSessionHost } from '../native-chat/agent-session-wire
 import { recordProcessGoneCrash } from './main-window/main-window-lifecycle-flags'
 import { isGpuFallbackCrashCandidate } from '../crash-reporting/recovery/gpu-crash-fallback-decision'
 import { mainProcessState as state } from './main-process-state'
+import { mainWindow } from '../window/app-window-registry'
+import { resolvePtyHolderWindow } from '../ipc/pty/delivery/pty-window-holder'
 import { isNativeUpdateInstallUnderWay } from '../updater/updater-service-slot'
 import { syncLaunchAtLoginSetting } from '../window/desktop-integration/launch-at-login'
 import { rebuildSystemTrayMenu } from '../tray/system-tray'
@@ -240,7 +242,7 @@ export async function initializeReadyRuntimeServices(): Promise<void> {
   if (!store) {
     throw new Error('Store must be initialized before ready services')
   }
-  await initializeSharedCodexServerRollout(
+  const codexRolloutReady = initializeSharedCodexServerRollout(
     app.getVersion(),
     store.getSettings().telemetry?.installId ?? null
   )
@@ -259,8 +261,7 @@ export async function initializeReadyRuntimeServices(): Promise<void> {
       rebuildSystemTrayMenu()
     }
   })
-  // Resolve installed Bun AOT binary before composeDesktopCore spawns the usage backend or daemons.
-  await prepareBunAotRuntimeForBoot(store)
+  await Promise.all([codexRolloutReady, bunAotReady])
   await composeDesktopCore(state.core, {
     store,
     paths: {

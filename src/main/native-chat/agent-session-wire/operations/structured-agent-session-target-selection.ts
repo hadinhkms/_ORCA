@@ -297,66 +297,11 @@ export async function setStructuredAgentSessionTargetSelection(
     {
       ...plan,
       run: async (ctx) => {
-        if (
-          !(context.deps.isProviderSwitchReleased?.() ?? isAgentSessionProviderSwitchReleased())
-        ) {
-          return {
-            ok: false as const,
-            refusal: refuse(
-              'structured_agent_session_unsupported',
-              { reason: 'hostDisabled' },
-              'In-chat agent switching is not enabled.'
-            )
-          }
-        }
-        const record = context.deps.store.getRecord(ctx.sessionId)
-        if (!record) {
-          return {
-            ok: false as const,
-            refusal: refuse(
-              'agent_session_identity_required',
-              { reason: 'recordMissing' },
-              'Session not found.'
-            )
-          }
-        }
-        const target = params.targetSelection
-        if (target === null || target.agent === record.provider) {
-          if (!record.stagedTargetSelection) {
-            return { ok: true as const, value: { stagedTargetSelection: null } }
-          }
-          await context.deps.store.updateRecord(ctx.sessionId, {
-            kind: 'staged-target-selection',
-            targetSelection: null,
-            now: ctx.now()
-          })
-          ctx.publish()
-          return { ok: true as const, value: { stagedTargetSelection: null } }
-        }
-        const pickRefusal = refuseUnsupportedTargetPick(context.deps, record, target.agent)
-        if (pickRefusal) {
-          return { ok: false as const, refusal: pickRefusal }
-        }
-        const filteredOptions = filterSupportedSwitchOptions(
-          context.deps.agents,
-          target.agent,
-          target.options
-        )
-        const staged: StructuredAgentSessionTargetSelection = {
-          agent: target.agent,
-          ...(filteredOptions ? { options: filteredOptions } : {}),
-          ...(target.permissionMode ? { permissionMode: target.permissionMode } : {})
-        }
-        if (structuredTargetSelectionsEqual(record.stagedTargetSelection, staged)) {
-          return { ok: true as const, value: { stagedTargetSelection: staged } }
-        }
-        await context.deps.store.updateRecord(ctx.sessionId, {
-          kind: 'staged-target-selection',
-          targetSelection: staged,
-          now: ctx.now()
-        })
-        ctx.publish()
-        return { ok: true as const, value: { stagedTargetSelection: staged } }
+        const active = getActiveRpcCaller()
+        const by = origin.changeOriginOf({ caller: active }, 'composer', { now: ctx.now() })
+        const clean = params.targetSelection ? origin.stripTargetMeta(params.targetSelection) : null
+        const o = { now: ctx.now, publish: ctx.publish }
+        return stageTargetOnRecord(context, ctx.sessionId, clean, by, o)
       }
     },
     openForWrite(context, params.envelope)

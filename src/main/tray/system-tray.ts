@@ -3,6 +3,7 @@ import { isLinuxTrayHostRegistered } from './linux-tray-host'
 import { deferAppKitSceneMutation } from '../window/desktop-integration/appkit-scene-mutation'
 import { createAppIconImage } from '../window/desktop-integration/app-icon'
 import { translateMain } from '../i18n/main-i18n'
+import { pendingUpdaterSetupRegistration } from '../updater/lifecycle/updater-setup-registration'
 import { composeTrayAttentionIcon, tintTrayTemplateForAttention } from './tray-attention-icon'
 import { createMacMenuBarImage, stampMacDevBadge } from './mac-menu-bar-image'
 import { MacMenuBarTray, waitForMacMenuBarRetirement } from './mac-menu-bar-tray'
@@ -145,9 +146,22 @@ function stopWatchingMacAppearance(): void {
   nativeThemeUpdatedListener = null
 }
 
-/** Create at most one Windows/macOS tray; Linux has none. */
+/** Create at most one tray per desktop process. */
 export function createSystemTray(opts: SystemTrayOptions): SystemTray | null {
-  if (process.platform !== 'win32' && process.platform !== 'darwin') {
+  try {
+    return createSystemTrayForPlatform(opts)
+  } catch (error) {
+    if (process.platform !== 'linux') {
+      throw error
+    }
+    console.warn('[system-tray] Linux tray creation failed', error)
+    void destroySystemTray()
+    return null
+  }
+}
+
+function createSystemTrayForPlatform(opts: SystemTrayOptions): SystemTray | null {
+  if (!['win32', 'darwin', 'linux'].includes(process.platform)) {
     return null
   }
   if (process.platform === 'darwin') {
@@ -195,7 +209,7 @@ export function createSystemTray(opts: SystemTrayOptions): SystemTray | null {
   applyTrayImage()
   trayOptions = opts
   setTrayMenu(opts)
-  if (process.platform === 'win32') {
+  if (process.platform !== 'darwin') {
     tray.setToolTip(formatWindowsTrayTooltip(baseTooltip(), opts.getHostPort?.() ?? null))
   } else {
     watchMacAppearance()
@@ -260,7 +274,7 @@ export function rebuildSystemTrayMenu(): void {
       return
     }
     setTrayMenu(trayOptions)
-    if (process.platform === 'win32') {
+    if (process.platform !== 'darwin') {
       tray.setToolTip(formatWindowsTrayTooltip(baseTooltip(), trayOptions.getHostPort?.() ?? null))
     }
     applyTrayImage()
