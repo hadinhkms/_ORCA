@@ -1,15 +1,7 @@
 import type React from 'react'
 
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
-import { UIZoomControl } from './UIZoomControl'
 import { SearchableSetting } from '../section-layout/SearchableSetting'
-import { ReduceVisualEffectsSetting } from './ReduceVisualEffectsSetting'
-import { getReduceVisualEffectsEntries } from './appearance-reduce-visual-effects-search'
-import { SettingsGroupDisclosure } from '../section-layout/SettingsGroupDisclosure'
-import { SettingsSearchableSelect } from '../form-controls/SettingsSearchableSelect'
-import { useAppStoreKey } from '@/store/use-app-store-keys'
-import { useShortcutKeyComboDetails } from '@/lib/keyboard/useShortcutLabel'
-import { ShortcutHintList } from './AppearanceShortcutHintList'
 import { AppFontFamilyControl } from './fonts/AppFontFamilyControl'
 import { SettingsRow, SettingsSwitchRow } from '../form-controls/SettingsFormControls'
 import {
@@ -28,18 +20,12 @@ import {
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import { SHOW_UI_LANGUAGE_SETTING } from '@/i18n/supported-languages'
 import { useTranslate } from '@/i18n/use-translate'
-import { matchesSettingsSearch, normalizeSettingsSearchQuery } from '../search/settings-search'
-import {
-  getPluginIconThemeSearchEntry,
-  getThemeSlotSearchEntries
-} from './appearance-theme-slot-search'
-import {
-  AppearanceThemeControl,
-  AppearanceThemeSlotSelect,
-  CodeEditorThemeSelect
-} from './themes/AppearanceThemeControl'
-import { useIconThemePickerLabels } from './use-appearance-picker-labels'
+import { AppearanceThemeControl } from './themes/AppearanceThemeControl'
+import { AppearanceInterfaceAdvancedSettings } from './AppearanceInterfaceAdvancedSettings'
 import { AppearanceLanguageSetting } from './AppearanceLanguageSetting'
+import { AppearanceThemeSlotSettings } from './AppearanceThemeSlotSettings'
+import { AppearanceZoomSetting } from './AppearanceZoomSetting'
+import { PluginIconThemeSetting } from './PluginIconThemeSetting'
 
 type AppearanceInterfaceSectionProps = {
   settings: GlobalSettings
@@ -107,10 +93,7 @@ export function AppearanceInterfaceSection({
   const menuBarIconEntry = getMenuBarIconEntries({ showMenuBarIcon: true })[0]
   const systemTrayEntry = getSystemTrayEntries({ showSystemTray: true })[0]
   const themeEntry = getThemeEntries()[0]
-  const themeSlotEntries = getThemeSlotSearchEntries()
-  const pluginIconThemeEntry = getPluginIconThemeSearchEntry()
   const themeLabel = t('auto.components.settings.AppearancePane.932ff1fbff', 'Theme')
-  const titlebarEntry = getTitlebarEntries()[0]
   const typographyEntry = getTypographyEntries()[0]
   const zoomEntry = getZoomEntries()[0]
   const reduceVisualEffectsEntry = getReduceVisualEffectsEntries()[0]
@@ -144,102 +127,17 @@ export function AppearanceInterfaceSection({
         />
       </SearchableSetting>
 
-      {themeSlots.map((slot) => (
-        <SearchableSetting
-          key={slot.base}
-          title={slot.title}
-          description={t(
-            'auto.components.settings.AppearanceInterfaceSection.themeSlot.description',
-            'App colors for this mode.'
-          )}
-          keywords={themeSlotEntries[slot.base].keywords}
-          forceVisible={forceVisiblePrimary}
-        >
-          <SettingsRow
-            label={slot.title}
-            control={
-              <AppearanceThemeSlotSelect
-                base={slot.base}
-                label={slot.title}
-                settings={settings}
-                updateSettings={updateSettings}
-              />
-            }
-          />
-        </SearchableSetting>
-      ))}
+      <AppearanceThemeSlotSettings
+        settings={settings}
+        updateSettings={updateSettings}
+        forceVisible={forceVisiblePrimary}
+      />
 
-      {editorThemeSlots.map((slot) => (
-        <SearchableSetting
-          key={slot.base}
-          // The light row comes first, so it stands for both editor theme rows.
-          id={slot.base === 'light' ? APPEARANCE_EDITOR_THEME_SETTING_ID : undefined}
-          title={slot.title}
-          description={editorThemeEntry?.description}
-          keywords={editorThemeEntry?.keywords ?? []}
-          forceVisible={forceVisiblePrimary}
-        >
-          <SettingsRow
-            label={slot.title}
-            description={slot.description}
-            control={
-              <CodeEditorThemeSelect
-                base={slot.base}
-                label={slot.title}
-                settings={settings}
-                updateSettings={updateSettings}
-              />
-            }
-          />
-        </SearchableSetting>
-      ))}
-
-      {pluginIconThemes.length > 0 ? (
-        <SearchableSetting
-          title={iconThemeTitle}
-          description={t(
-            'auto.components.settings.AppearanceInterfaceSection.pluginIconTheme.description',
-            'File and folder icons from an enabled plugin.'
-          )}
-          keywords={pluginIconThemeEntry.keywords}
-          forceVisible={forceVisiblePrimary}
-        >
-          <SettingsRow
-            label={iconThemeTitle}
-            control={
-              <SettingsSearchableSelect
-                ariaLabel={iconThemeTitle}
-                value={
-                  pluginIconThemes.find((theme) => theme.id === settings.pluginIconTheme)?.id ??
-                  'built-in'
-                }
-                onValueChange={(value) =>
-                  updateSettings({
-                    pluginIconTheme:
-                      pluginIconThemes.find((theme) => theme.id === value)?.id ?? null
-                  })
-                }
-                searchPlaceholder={t(
-                  'auto.components.settings.AppearanceInterfaceSection.pluginIconTheme.search',
-                  'Search icon themes…'
-                )}
-                groups={[
-                  {
-                    key: 'icon-themes',
-                    options: [
-                      { value: 'built-in', label: iconThemes.builtIn },
-                      ...pluginIconThemes.map((theme) => ({
-                        value: theme.id,
-                        label: iconThemes.labels.get(theme.id) ?? theme.label
-                      }))
-                    ]
-                  }
-                ]}
-              />
-            }
-          />
-        </SearchableSetting>
-      ) : null}
+      <PluginIconThemeSetting
+        pluginIconTheme={settings.pluginIconTheme}
+        updateSettings={updateSettings}
+        forceVisible={forceVisiblePrimary}
+      />
 
       {SHOW_UI_LANGUAGE_SETTING ? (
         <AppearanceLanguageSetting
@@ -248,31 +146,7 @@ export function AppearanceInterfaceSection({
         />
       ) : null}
 
-      {/* getZoomEntries is empty in paired browsers, where UI zoom is desktop-only. */}
-      {zoomEntry ? (
-        <SearchableSetting
-          title={t('auto.components.settings.AppearancePane.173edfb768', 'UI zoom')}
-          description={zoomEntry.description}
-          keywords={zoomEntry.keywords}
-          forceVisible={forceVisiblePrimary}
-        >
-          <SettingsRow
-            label={t('auto.components.settings.AppearancePane.173edfb768', 'UI zoom')}
-            // Explain the shortcut and terminal exception; the zoom buttons already explain scaling.
-            description={
-              <>
-                <ShortcutHintList combos={zoomInKeyCombos} /> /{' '}
-                <ShortcutHintList combos={zoomOutKeyCombos} />{' '}
-                {t(
-                  'auto.components.settings.AppearancePane.ef89200c1f',
-                  'when not in a terminal pane.'
-                )}
-              </>
-            }
-            control={<UIZoomControl />}
-          />
-        </SearchableSetting>
-      ) : null}
+      <AppearanceZoomSetting forceVisible={forceVisiblePrimary} />
 
       <SearchableSetting
         title={t('auto.components.settings.AppearancePane.657a7230a2', 'Interface font')}
