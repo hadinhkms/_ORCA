@@ -46,8 +46,8 @@ If Not ready Then
     WshShell.Run cmd, 0, False
     If shouldOpen Then
         WScript.Sleep 1500
-        ' First run after a pull rebuilds Electron (often >1 min); wait up to ~5 min.
-        For i = 1 To 600
+        ' First run after a pull rebuilds Electron/main (can take >10 min); wait up to ~15 min.
+        For i = 1 To 1800
             If IsHostReady() Then
                 ready = True
                 Exit For
@@ -77,7 +77,7 @@ If shouldOpen Then
         If failedEarly Then
             msg = "Orca Host failed to start (exited early)." & vbCrLf & "Check log: " & activeLog
         Else
-            msg = "Orca Host did not respond on port 6769 within 5 minutes." & vbCrLf & "Check log: " & activeLog
+            msg = "Orca Host did not respond on port 6769 within 15 minutes." & vbCrLf & "Check log: " & activeLog
         End If
         MsgBox msg, vbExclamation, "Orca Host"
     End If

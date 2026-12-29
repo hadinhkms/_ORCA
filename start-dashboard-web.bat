@@ -36,8 +36,8 @@ if not errorlevel 1 (
     exit /b 0
 )
 
-REM Avoid spawning a duplicate build/host if run-electron-vite-dev.mjs is already starting up.
-powershell -NoProfile -ExecutionPolicy Bypass -Command "$repo = [regex]::Escape('%~dp0'.TrimEnd('\')); $p = Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object { $_.Name -eq 'node.exe' -and $_.CommandLine -match 'run-electron-vite-dev\.mjs' -and $_.CommandLine -match $repo }; if ($p) { exit 0 } else { exit 1 }"
+REM Avoid spawning a duplicate build/host if startup/build or electron-vite launcher is already running.
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$repo = [regex]::Escape('%~dp0'.TrimEnd('\')); $p = Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object { $_.Name -eq 'node.exe' -and $_.CommandLine -match $repo -and $_.CommandLine -match 'run-electron-vite-preview\.mjs|run-electron-vite-dev\.mjs|run-electron-vite-build\.mjs|run-vite-web-build\.mjs|ensure-native-runtime\.mjs|rebuild-native-deps\.mjs|build-workspace-packages\.mjs|build-cli\.mjs|build-mobile-web-app-bundle\.mjs|vite\.web\.config\.ts' }; if ($p) { exit 0 } else { exit 1 }"
 if not errorlevel 1 (
     exit /b 0
 )
@@ -49,16 +49,62 @@ if errorlevel 1 (
     (type nul > "!LOG_FILE!") 2>nul
 )
 
-echo [%date% %time%] Starting Orca Host (single port 6769 for Web + Mobile) using "!NODE_BIN!" ... >> "!LOG_FILE!"
-if not exist "%~dp0out\web\web-index.html" (
-    echo [%date% %time%] Building out\web bundle ... >> "!LOG_FILE!"
-    "!NODE_BIN!" "%~dp0node_modules\vite\bin\vite.js" build --config vite.web.config.ts >> "!LOG_FILE!" 2>&1
+set "REPO_ROOT=%~dp0"
+if "!REPO_ROOT:~-1!"=="\" set "REPO_ROOT=!REPO_ROOT:~0,-1!"
+set "ELECTRON_RUN_AS_NODE="
+set "ORCA_DEV_REPO_ROOT=!REPO_ROOT!"
+set "ORCA_DEV_USER_DATA_PATH=%APPDATA%\orca-dev"
+
+set "BUILD_STAMP=%~dp0out\.dashboard-host-head"
+set "CUR_HEAD="
+for /f "delims=" %%H in ('git -C "!REPO_ROOT!" rev-parse HEAD 2^>nul') do set "CUR_HEAD=%%H"
+if not defined CUR_HEAD set "CUR_HEAD=unknown"
+set "BUILT_HEAD="
+if exist "%BUILD_STAMP%" set /p BUILT_HEAD=<"%BUILD_STAMP%"
+
+set "HEAD_CHANGED=0"
+if /i not "!CUR_HEAD!"=="!BUILT_HEAD!" set "HEAD_CHANGED=1"
+
+set "NEED_ELECTRON_BUILD=!HEAD_CHANGED!"
+if not exist "%~dp0out\main\index.js" set "NEED_ELECTRON_BUILD=1"
+if not exist "%~dp0out\preload\index.js" set "NEED_ELECTRON_BUILD=1"
+if not exist "%~dp0out\renderer\index.html" set "NEED_ELECTRON_BUILD=1"
+
+set "NEED_WEB_BUILD=!HEAD_CHANGED!"
+if not exist "%~dp0out\web\web-index.html" set "NEED_WEB_BUILD=1"
+
+set "NEED_CLI_BUILD=!HEAD_CHANGED!"
+if not exist "%~dp0out\cli\index.js" set "NEED_CLI_BUILD=1"
+
+set "NEED_MOBILE_BUILD=!HEAD_CHANGED!"
+if not exist "%~dp0out\mobile-web\manifest.json" set "NEED_MOBILE_BUILD=1"
+
+set "NEED_ANY_BUILD=0"
+if "!NEED_ELECTRON_BUILD!"=="1" set "NEED_ANY_BUILD=1"
+if "!NEED_WEB_BUILD!"=="1" set "NEED_ANY_BUILD=1"
+if "!NEED_CLI_BUILD!"=="1" set "NEED_ANY_BUILD=1"
+if "!NEED_MOBILE_BUILD!"=="1" set "NEED_ANY_BUILD=1"
+
+echo [%date% %time%] Starting Orca Host (preview mode, port 6769, head=!CUR_HEAD!) using "!NODE_BIN!" ... >> "!LOG_FILE!"
+
+if "!NEED_ANY_BUILD!"=="1" (
+    "!NODE_BIN!" "%~dp0config\scripts\workspace-package-build\build-workspace-packages.mjs" >> "!LOG_FILE!" 2>&1
     if errorlevel 1 goto :fail
 )
 
-"!NODE_BIN!" "%~dp0config\scripts\workspace-package-build\build-workspace-packages.mjs" >> "!LOG_FILE!" 2>&1
-if errorlevel 1 goto :fail
-if not exist "%~dp0out\cli\index.js" (
+if "!NEED_ELECTRON_BUILD!"=="1" (
+    echo [%date% %time%] Building out\main, out\preload, out\renderer ... >> "!LOG_FILE!"
+    "!NODE_BIN!" "%~dp0config\scripts\desktop-build\execution\run-electron-vite-build.mjs" >> "!LOG_FILE!" 2>&1
+    if errorlevel 1 goto :fail
+)
+
+if "!NEED_WEB_BUILD!"=="1" (
+    echo [%date% %time%] Building out\web bundle ... >> "!LOG_FILE!"
+    "!NODE_BIN!" "%~dp0config\scripts\web-build\execution\run-vite-web-build.mjs" >> "!LOG_FILE!" 2>&1
+    if errorlevel 1 goto :fail
+)
+
+if "!NEED_CLI_BUILD!"=="1" (
     echo [%date% %time%] Building out\cli bundle ... >> "!LOG_FILE!"
     if not defined ORCA_CLI_BUILD_COMPILER set "ORCA_CLI_BUILD_COMPILER=tsrs"
     "!NODE_BIN!" "%~dp0config\scripts\cli-build\build-cli.mjs" >> "!LOG_FILE!" 2>&1
@@ -66,15 +112,28 @@ if not exist "%~dp0out\cli\index.js" (
     "!NODE_BIN!" "%~dp0config\scripts\cli-build\verify-cli-bin.mjs" --fix-executable --fix-package-json >> "!LOG_FILE!" 2>&1
     if errorlevel 1 goto :fail
 )
+
 REM Orca Mobile loads its workspace UI from this bundle; without it the phone says "Update Orca".
-if not exist "%~dp0out\mobile-web\manifest.json" (
+if "!NEED_MOBILE_BUILD!"=="1" (
     echo [%date% %time%] Building out\mobile-web bundle ... >> "!LOG_FILE!"
     "!NODE_BIN!" "%~dp0config\scripts\build\mobile-web-app\build-mobile-web-app-bundle.mjs" >> "!LOG_FILE!" 2>&1
     if errorlevel 1 echo [%date% %time%] WARNING: mobile-web bundle build failed; Web still starts, Orca Mobile will say "Update Orca". >> "!LOG_FILE!"
 )
+
+if "!NEED_ANY_BUILD!"=="1" (
+    > "%BUILD_STAMP%" echo !CUR_HEAD!
+)
+
 "!NODE_BIN!" "%~dp0config\scripts\native-build\node-addons\ensure-native-runtime.mjs" --runtime=electron >> "!LOG_FILE!" 2>&1
 if errorlevel 1 goto :fail
-"!NODE_BIN!" "%~dp0config\scripts\development\launch\run-electron-vite-dev.mjs" -- --orca-start-in-tray >> "!LOG_FILE!" 2>&1
+
+REM Keep the orca-dev CLI wrapper synced and on PATH (previously handled by run-electron-vite-dev.mjs).
+"!NODE_BIN!" --input-type=module -e "import path from 'node:path'; import { prepareDevCliTerminalWrappers } from './config/scripts/development/launch/dev-cli-terminal-wrapper.mjs'; const repoRoot = process.env.ORCA_DEV_REPO_ROOT; prepareDevCliTerminalWrappers({ repoRoot, userDataPath: process.env.ORCA_DEV_USER_DATA_PATH, electronExecutable: path.join(repoRoot, 'node_modules', 'electron', 'dist', 'electron.exe') });" >> "!LOG_FILE!" 2>&1
+if exist "%~dp0out\bin" set "PATH=%~dp0out\bin;!PATH!"
+if exist "%APPDATA%\orca-dev\cli\bin" set "PATH=%APPDATA%\orca-dev\cli\bin;!PATH!"
+
+REM Launch built static Electron bundle (no Vite dev HMR watcher) so upstream pulls cannot reload/crash the tray renderer and break Web/Mobile session-tabs.close with runtime_unavailable.
+"!NODE_BIN!" "%~dp0config\scripts\development\launch\run-electron-vite-preview.mjs" --skipBuild -- --orca-start-in-tray >> "!LOG_FILE!" 2>&1
 set "EXIT_CODE=%errorlevel%"
 echo [%date% %time%] Orca Host exited with code !EXIT_CODE!. >> "!LOG_FILE!"
 echo !EXIT_CODE! > "%EXIT_MARKER%" 2>nul
