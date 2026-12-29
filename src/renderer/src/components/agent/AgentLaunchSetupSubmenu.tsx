@@ -18,6 +18,7 @@ import {
 
 // Long enough that a pointer crossing the rows builds no card, short enough to feel immediate.
 const HOVER_OPEN_MS = 100
+const CROSS_ROW_MS = 300
 // A card that follows another within this time takes its place, so it skips the opening fade.
 const SWAP_MS = 120
 let lastClosedAt = -Infinity
@@ -136,6 +137,14 @@ export function AgentLaunchSetupSubmenu({
         ref={trigger}
         variant="launch-row"
         disabled={disabled}
+        onPointerEnter={() => {
+          const crossing = open && hoverTimer.current !== undefined
+          cancelHover()
+          // The crossed row took the caret; an open row's pointer moves never hand it back.
+          if (crossing) {
+            ;(focusPanel ? focusPrompt : returnFocus)?.()
+          }
+        }}
         onPointerMove={(event) => {
           // An open panel keeps the caret while the pointer rests on its own row.
           if (open || (event.target instanceof Node && segment.current?.contains(event.target))) {
@@ -242,6 +251,7 @@ export function AgentLaunchSetupSubmenu({
         }}
         // Crossing the row on the way here hands focus to the menu; take it back for the prompt.
         onPointerEnter={() => {
+          cancelHover()
           const active = document.activeElement
           const menu = trigger.current?.closest('[data-slot="dropdown-menu-content"]')
           if (!focusPanel || !active || active === document.body || menu?.contains(active)) {
@@ -273,6 +283,7 @@ export function AgentLaunchSetupSubmenu({
           ) {
             event.preventDefault()
           }
+          event.preventDefault()
         }}
         onKeyDownCapture={(event) => {
           const target = event.target

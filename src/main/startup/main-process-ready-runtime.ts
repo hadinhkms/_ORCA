@@ -77,8 +77,6 @@ function startProcessCrashObservers(): void {
     })
     if (details.type === 'GPU' && details.reason !== 'clean-exit') {
       noteGpuProcessGone()
-      void noteGpuCrashForAnimationOffload()
-      trackGpuProcessCrash(details.reason)
     }
     if (
       isGpuFallbackCrashCandidate({
