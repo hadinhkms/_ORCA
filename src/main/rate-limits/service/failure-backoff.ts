@@ -30,6 +30,7 @@ export function shouldSkipAutomatedFetch(
     (provider === 'claude' ||
       provider === 'antigravity' ||
       provider === 'gemini' ||
+      provider === 'cursor' ||
       provider === 'mistral-vibe') &&
     isRetryAfterActive(limits)
   )
