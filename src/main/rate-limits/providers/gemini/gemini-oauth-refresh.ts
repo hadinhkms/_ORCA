@@ -68,10 +68,6 @@ export type GeminiRefreshOptions = {
 
 const geminiRefreshDedupe = new InFlightPromiseDedupe<RefreshTokenResult>(30_000)
 
-export function clearGeminiRefreshDedupeForTesting(): void {
-  geminiRefreshDedupe.clear()
-}
-
 export function geminiRefreshLockKey(scope: GeminiRefreshScope): string {
   return stableInFlightKey(['gemini', scope.accountId, scope.runtime, scope.configDir])
 }
