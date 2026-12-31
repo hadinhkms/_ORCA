@@ -212,7 +212,7 @@ export async function setTrayAutostartEnabled(enabled: boolean): Promise<boolean
     return false
   }
   if (app.isPackaged) {
-    syncLaunchAtLoginSetting(enabled)
+    await syncLaunchAtLoginSetting(enabled)
     return isTrayAutostartEnabled()
   }
   const paths = getWindowsDevAutostartPaths()
