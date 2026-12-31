@@ -274,14 +274,19 @@ export function AgentLaunchSetupSubmenu({
           }
           // Nested option menus and pointer grace may move focus outside this portal.
           if (
-            !(
-              event.target instanceof Element &&
-              event.target.closest('[role="menuitem"]') &&
-              menu?.contains(event.target) &&
-              !row?.contains(event.target)
-            )
+            event.target instanceof Element &&
+            event.target.closest('[role="menuitem"]') &&
+            menu?.contains(event.target) &&
+            !row?.contains(event.target)
           ) {
-            event.preventDefault()
+            // Keeping the caret on our row hides leftward motion from Radix. Give the
+            // pointer time to cross a sibling on the way to a left-opening panel.
+            if (content.current?.dataset.side !== 'left' || !event.target.matches(':hover')) {
+              return
+            }
+            if (hoverTimer.current === undefined) {
+              hoverTimer.current = setTimeout(() => onOpenChange(false), CROSS_ROW_MS)
+            }
           }
           event.preventDefault()
         }}

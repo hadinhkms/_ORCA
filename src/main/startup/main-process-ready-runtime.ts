@@ -12,15 +12,7 @@ import {
   configureBrowserAutomationWhenHubLoads,
   createAgentBrowserBridgeWithHub
 } from './browser-hub-startup'
-import {
-  readLiveProcessMetricDetails,
-  startPreGoneCrashSampling
-} from '../crash-reporting/process-exits/process-gone-diagnostics'
-import { noteGpuProcessGone } from '../diagnostics/gpu-process-activity'
-import {
-  setMainMemorySpikeCounts,
-  setMainMemorySpikeProcessMetrics
-} from '../memory/main-memory-spike-capture'
+import { setMainMemorySpikeCounts } from '../memory/main-memory-spike-capture'
 import { registeredPtyCount } from '../memory/pty-registry'
 import { getStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { mainProcessState as state } from './main-process-state'

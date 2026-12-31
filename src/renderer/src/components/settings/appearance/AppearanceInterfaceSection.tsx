@@ -3,21 +3,8 @@ import type React from 'react'
 import type { GlobalSettings } from '#shared/settings/global-settings-types'
 import { SearchableSetting } from '../section-layout/SearchableSetting'
 import { AppFontFamilyControl } from './fonts/AppFontFamilyControl'
-import { SettingsRow, SettingsSwitchRow } from '../form-controls/SettingsFormControls'
-import {
-  APPEARANCE_EDITOR_THEME_SETTING_ID,
-  getCodeEditorThemeEntries,
-  getThemeEntries,
-  getTitlebarEntries,
-  getTypographyEntries,
-  getZoomEntries
-} from './appearance-search'
-import {
-  getLaunchAtLoginEntries,
-  getMenuBarIconEntries,
-  getSystemTrayEntries
-} from './appearance-system-presence-search'
-import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
+import { SettingsRow } from '../form-controls/SettingsFormControls'
+import { getThemeEntries, getTypographyEntries } from './appearance-search'
 import { SHOW_UI_LANGUAGE_SETTING } from '@/i18n/supported-languages'
 import { useTranslate } from '@/i18n/use-translate'
 import { AppearanceThemeControl } from './themes/AppearanceThemeControl'
@@ -49,62 +36,9 @@ export function AppearanceInterfaceSection({
   forceVisiblePrimary = false
 }: AppearanceInterfaceSectionProps): React.JSX.Element {
   const t = useTranslate()
-  const searchQuery = useAppStoreKey('settingsSearchQuery')
-  const iconThemes = useIconThemePickerLabels()
-  const pluginIconThemes = iconThemes.themes
-  const themeSlots = [
-    {
-      base: 'light' as const,
-      title: t('auto.components.settings.AppearanceInterfaceSection.lightTheme', 'Light theme')
-    },
-    {
-      base: 'dark' as const,
-      title: t('auto.components.settings.AppearanceInterfaceSection.darkTheme', 'Dark theme')
-    }
-  ]
-  const editorThemeEntry = getCodeEditorThemeEntries()[0]
-  const editorThemeSlots = [
-    {
-      base: 'light' as const,
-      title: t('settings.appearance.editorTheme.light', 'Light editor theme'),
-      description: t(
-        'settings.appearance.editorTheme.lightDescription',
-        'Editor, diff and notebook colors in light mode.'
-      )
-    },
-    {
-      base: 'dark' as const,
-      title: t('settings.appearance.editorTheme.dark', 'Dark editor theme'),
-      description: t(
-        'settings.appearance.editorTheme.darkDescription',
-        'Editor, diff and notebook colors in dark mode.'
-      )
-    }
-  ]
-  const iconThemeTitle = t(
-    'auto.components.settings.AppearanceInterfaceSection.pluginIconTheme.title',
-    'Icon theme'
-  )
-  const isSearching = normalizeSettingsSearchQuery(searchQuery).length > 0
-  const zoomInKeyCombos = useShortcutKeyComboDetails('zoom.in')
-  const zoomOutKeyCombos = useShortcutKeyComboDetails('zoom.out')
-  const showLaunchAtLogin = !isWebClientLocation()
-  const launchAtLoginEntry = getLaunchAtLoginEntries({ showLaunchAtLogin: true })[0]
-  const menuBarIconEntry = getMenuBarIconEntries({ showMenuBarIcon: true })[0]
-  const systemTrayEntry = getSystemTrayEntries({ showSystemTray: true })[0]
   const themeEntry = getThemeEntries()[0]
   const themeLabel = t('auto.components.settings.AppearancePane.932ff1fbff', 'Theme')
   const typographyEntry = getTypographyEntries()[0]
-  const zoomEntry = getZoomEntries()[0]
-  const reduceVisualEffectsEntry = getReduceVisualEffectsEntries()[0]
-  const advancedEntries = [
-    ...getTitlebarEntries(),
-    ...getReduceVisualEffectsEntries(),
-    ...getLaunchAtLoginEntries({ showLaunchAtLogin }),
-    ...getSystemTrayEntries({ showSystemTray: supportsSystemTray }),
-    ...getMenuBarIconEntries({ showMenuBarIcon: isDesktopMac })
-  ]
-  const showAdvanced = !isSearching || matchesSettingsSearch(searchQuery, advancedEntries)
 
   return (
     <>
@@ -168,98 +102,12 @@ export function AppearanceInterfaceSection({
         />
       </SearchableSetting>
 
-      {showAdvanced ? (
-        <SettingsGroupDisclosure>
-          <SearchableSetting
-            title={t('auto.components.settings.AppearancePane.8063dd3b6b', 'App name in title bar')}
-            description={titlebarEntry?.description}
-            keywords={titlebarEntry?.keywords}
-          >
-            <SettingsSwitchRow
-              label={t(
-                'auto.components.settings.AppearancePane.8063dd3b6b',
-                'App name in title bar'
-              )}
-              checked={settings.showTitlebarAppName}
-              onChange={() =>
-                updateSettings({ showTitlebarAppName: !settings.showTitlebarAppName })
-              }
-            />
-          </SearchableSetting>
-
-          <ReduceVisualEffectsSetting
-            entry={reduceVisualEffectsEntry}
-            enabled={settings.reduceVisualEffects === true}
-            updateSettings={updateSettings}
-          />
-
-          {showLaunchAtLogin ? (
-            <SearchableSetting
-              title={t('settings.appearance.launchAtLogin.title', 'Launch at login')}
-              description={launchAtLoginEntry?.description}
-              keywords={launchAtLoginEntry?.keywords}
-            >
-              <SettingsSwitchRow
-                label={t('settings.appearance.launchAtLogin.title', 'Launch at login')}
-                description={t(
-                  'settings.appearance.launchAtLogin.description',
-                  'Start Orca in the background when you log in so the server is ready. Click the app or tray icon to open the window.'
-                )}
-                checked={settings.launchAtLogin === true}
-                onChange={() => updateSettings({ launchAtLogin: !settings.launchAtLogin })}
-              />
-            </SearchableSetting>
-          ) : null}
-
-          {supportsSystemTray ? (
-            <SearchableSetting
-              title={t(
-                'auto.components.settings.AppearancePane.95a5581f66',
-                'Minimize to tray on close'
-              )}
-              description={systemTrayEntry?.description}
-              keywords={systemTrayEntry?.keywords}
-            >
-              <SettingsSwitchRow
-                label={t(
-                  'auto.components.settings.AppearancePane.95a5581f66',
-                  'Minimize to tray on close'
-                )}
-                // Explain the non-obvious platform restriction and keep-running consequence.
-                description={t(
-                  'auto.components.settings.AppearancePane.b707773a0d',
-                  'Close the window to keep Orca running in the tray. On Linux without a detected tray, Orca minimizes.'
-                )}
-                checked={settings.minimizeToTrayOnClose === true}
-                onChange={() =>
-                  updateSettings({ minimizeToTrayOnClose: !settings.minimizeToTrayOnClose })
-                }
-              />
-            </SearchableSetting>
-          ) : null}
-
-          {isDesktopMac ? (
-            <SearchableSetting
-              title={t('settings.appearance.menuBarIcon.026624e2ec', 'Show menu bar icon')}
-              description={menuBarIconEntry?.description}
-              keywords={menuBarIconEntry?.keywords}
-            >
-              <SettingsSwitchRow
-                label={t('settings.appearance.menuBarIcon.026624e2ec', 'Show menu bar icon')}
-                // Hiding the status item preserves Dock activation and close-keeps-running behavior.
-                description={t(
-                  'settings.appearance.menuBarIcon.description',
-                  'Access Orca and check activity from the macOS menu bar.'
-                )}
-                checked={settings.showMenuBarIcon !== false}
-                onChange={() =>
-                  updateSettings({ showMenuBarIcon: settings.showMenuBarIcon === false })
-                }
-              />
-            </SearchableSetting>
-          ) : null}
-        </SettingsGroupDisclosure>
-      ) : null}
+      <AppearanceInterfaceAdvancedSettings
+        settings={settings}
+        updateSettings={updateSettings}
+        isDesktopMac={isDesktopMac}
+        supportsSystemTray={supportsSystemTray}
+      />
     </>
   )
 }

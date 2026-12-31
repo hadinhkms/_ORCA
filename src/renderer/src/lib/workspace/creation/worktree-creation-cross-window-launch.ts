@@ -93,13 +93,11 @@ export async function dispatchWorktreeCreationInOwnerWindow(args: {
     request.issueCommand ||
     defaultTabs
   )
-  if (
-    !(
-      (structuredLaunch && agent !== null) ||
-      (!structuredLaunch && (agent !== null || hasExplicitTerminalWork))
-    )
-  ) {
-    return
+  if (!(
+    (structuredLaunch && agent !== null) ||
+    (!structuredLaunch && (agent !== null || hasExplicitTerminalWork))
+  )) {
+    return true
   }
 
   const initialPending = useAppStore.getState().pendingWorktreeCreations[creationId]

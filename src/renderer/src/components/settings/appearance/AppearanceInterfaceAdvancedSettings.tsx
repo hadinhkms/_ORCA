@@ -1,4 +1,5 @@
 import type { GlobalSettings } from '#shared/settings/global-settings-types'
+import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { SettingsSwitchRow } from '../form-controls/SettingsFormControls'
@@ -8,7 +9,11 @@ import { SettingsGroupDisclosure } from '../section-layout/SettingsGroupDisclosu
 import { ReduceVisualEffectsSetting } from './ReduceVisualEffectsSetting'
 import { getReduceVisualEffectsEntries } from './appearance-reduce-visual-effects-search'
 import { getTitlebarEntries } from './appearance-search'
-import { getMenuBarIconEntries, getSystemTrayEntries } from './appearance-system-presence-search'
+import {
+  getLaunchAtLoginEntries,
+  getMenuBarIconEntries,
+  getSystemTrayEntries
+} from './appearance-system-presence-search'
 
 export function AppearanceInterfaceAdvancedSettings({
   settings,
@@ -25,11 +30,14 @@ export function AppearanceInterfaceAdvancedSettings({
   const searchQuery = useAppStoreKey('settingsSearchQuery')
   const titlebarEntry = getTitlebarEntries()[0]
   const reduceVisualEffectsEntry = getReduceVisualEffectsEntries()[0]
+  const showLaunchAtLogin = !isWebClientLocation()
+  const launchAtLoginEntry = getLaunchAtLoginEntries({ showLaunchAtLogin: true })[0]
   const systemTrayEntry = getSystemTrayEntries({ showSystemTray: true })[0]
   const menuBarIconEntry = getMenuBarIconEntries({ showMenuBarIcon: true })[0]
   const advancedEntries = [
     ...getTitlebarEntries(),
     ...getReduceVisualEffectsEntries(),
+    ...getLaunchAtLoginEntries({ showLaunchAtLogin }),
     ...getSystemTrayEntries({ showSystemTray: supportsSystemTray }),
     ...getMenuBarIconEntries({ showMenuBarIcon: isDesktopMac })
   ]
@@ -57,6 +65,24 @@ export function AppearanceInterfaceAdvancedSettings({
         enabled={settings.reduceVisualEffects === true}
         updateSettings={updateSettings}
       />
+
+      {showLaunchAtLogin ? (
+        <SearchableSetting
+          title={t('settings.appearance.launchAtLogin.title', 'Launch at login')}
+          description={launchAtLoginEntry?.description}
+          keywords={launchAtLoginEntry?.keywords}
+        >
+          <SettingsSwitchRow
+            label={t('settings.appearance.launchAtLogin.title', 'Launch at login')}
+            description={t(
+              'settings.appearance.launchAtLogin.description',
+              'Start Orca in the background when you log in so the server is ready. Click the app or tray icon to open the window.'
+            )}
+            checked={settings.launchAtLogin === true}
+            onChange={() => updateSettings({ launchAtLogin: !settings.launchAtLogin })}
+          />
+        </SearchableSetting>
+      ) : null}
 
       {supportsSystemTray ? (
         <SearchableSetting

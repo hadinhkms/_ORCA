@@ -52,37 +52,15 @@ const getLaunchAtLoginEntryCatalog = createLocalizedCatalog((): SettingsSearchEn
       'settings.appearance.launchAtLogin.description',
       'Start Orca in the background when you log in so the server is ready. Click the app or tray icon to open the window.'
     ),
-    keywords: [
-      ...translateSearchKeyword('settings.appearance.launchAtLogin.keyword.login', 'login', {
-        englishOnly: true
-      }),
-      ...translateSearchKeyword('settings.appearance.launchAtLogin.keyword.startup', 'startup', {
-        englishOnly: true
-      }),
-      ...translateSearchKeyword('settings.appearance.launchAtLogin.keyword.boot', 'boot', {
-        englishOnly: true
-      }),
-      ...translateSearchKeyword(
-        'settings.appearance.launchAtLogin.keyword.autostart',
-        'autostart',
-        {
-          englishOnly: true
-        }
-      ),
-      ...translateSearchKeyword('settings.appearance.launchAtLogin.keyword.server', 'server', {
-        englishOnly: true
-      }),
-      ...translateSearchKeyword('auto.components.settings.appearance.search.tray.tray', 'tray', {
-        englishOnly: true
-      }),
-      ...translateSearchKeyword(
-        'auto.components.settings.appearance.search.tray.background',
-        'background',
-        {
-          englishOnly: true
-        }
-      )
-    ]
+    keywords: searchKeywords([
+      ['settings.appearance.launchAtLogin.keyword.login', 'login', { englishOnly: true }],
+      ['settings.appearance.launchAtLogin.keyword.startup', 'startup', { englishOnly: true }],
+      ['settings.appearance.launchAtLogin.keyword.boot', 'boot', { englishOnly: true }],
+      ['settings.appearance.launchAtLogin.keyword.autostart', 'autostart', { englishOnly: true }],
+      ['settings.appearance.launchAtLogin.keyword.server', 'server', { englishOnly: true }],
+      ['auto.components.settings.appearance.search.tray.tray', 'tray'],
+      ['auto.components.settings.appearance.search.tray.background', 'background']
+    ])
   }
 ])
 

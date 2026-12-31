@@ -323,7 +323,7 @@ export function isPersistedAgentSessionObservationRecord(
     return false
   }
   const record = value
-  const valid =
+  if (!(
     record.schemaVersion === AGENT_SESSION_RECORD_SCHEMA_VERSION &&
     isAgentSessionId(record.sessionId) &&
     isAgentSessionExecutionLocation(record.location) &&
@@ -350,7 +350,7 @@ export function isPersistedAgentSessionObservationRecord(
     record.lease.sessionId === record.sessionId &&
     Number.isSafeInteger(record.createdAt) &&
     Number.isSafeInteger(record.updatedAt)
-  if (!valid) {
+  )) {
     return false
   }
   // The row holds stored handles; validate the chain they decode to.
