@@ -2,7 +2,10 @@ import { access, mkdir, unlink, writeFile } from 'node:fs/promises'
 import os from 'node:os'
 import { dirname, join } from 'node:path'
 import { app, shell } from 'electron'
-import { START_IN_TRAY_ARG } from '../../../shared/app-lifecycle/launch/background-open-argv'
+import {
+  argvRequestsStartInTray,
+  START_IN_TRAY_ARG
+} from '../../../shared/app-lifecycle/launch/background-open-argv'
 import { mainProcessState as state } from '../../startup/main-process-state'
 import {
   isBackgroundLaunch,
@@ -66,6 +69,17 @@ async function syncLinuxAutostart(
     ''
   ].join('\n')
   await writeFile(desktopFilePath, contents, 'utf8')
+}
+
+/** macOS login items cannot carry arguments, so a login launch is recognised by how the OS started it. */
+export function launchRequestsStartInTray(launchAtLoginEnabled: boolean): boolean {
+  return (
+    argvRequestsStartInTray(process.argv) ||
+    (process.platform === 'darwin' &&
+      app.isPackaged &&
+      launchAtLoginEnabled &&
+      app.getLoginItemSettings().wasOpenedAtLogin)
+  )
 }
 
 let launchAtLoginSync = Promise.resolve()
