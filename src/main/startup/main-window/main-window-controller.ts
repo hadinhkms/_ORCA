@@ -65,7 +65,8 @@ import { isDesktopCoreOwnerBackend } from '../../../shared/backend/desktop-core-
 import type { MainWindowOpenOptions } from '../../window/main-window/main-window-contracts'
 import { installedBundleRestart } from '../quit/installed-bundle-restart'
 import { isCrashReportReason } from '../../../shared/crash-reporting/crash-reporting'
-import * as bgArgv from '../../../shared/app-lifecycle/launch/background-open-argv'
+import { argvRequestsBackgroundOpen } from '../../../shared/app-lifecycle/launch/background-open-argv'
+import { launchRequestsStartInTray } from '../../window/desktop-integration/launch-at-login'
 
 const TRAY_CREATE_FALLBACK_MS = 12_000
 const AGENT_STATE_CRASH_BREADCRUMB_MIN_INTERVAL_MS = 30_000
@@ -83,10 +84,11 @@ export async function openMainWindow(options: MainWindowOpenOptions = {}): Promi
   // The launch's first window honours the background request `orca open` put on its argv.
   const revealInBackground =
     options.revealInBackground ??
-    (!state.hasOpenedMainWindow && bgArgv.argvRequestsBackgroundOpen(process.argv))
+    (!state.hasOpenedMainWindow && argvRequestsBackgroundOpen(process.argv))
   const startInTray =
     options.startInTray ??
-    (!state.hasOpenedMainWindow && bgArgv.argvRequestsStartInTray(process.argv))
+    (!state.hasOpenedMainWindow &&
+      launchRequestsStartInTray(state.nativeSettings?.getSettings().launchAtLogin === true))
   const keybindings = backendOwned
     ? null
     : requireMainWindowServices({
