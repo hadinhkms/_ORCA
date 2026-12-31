@@ -1,4 +1,8 @@
 import { app, type BrowserWindow } from 'electron'
+import {
+  cleanupClosedWindowBrowserGuests,
+  clearBrowserTabMutes
+} from '../../window/browser-window-close-cleanup'
 import { createMainWindow, loadMainWindow } from '../../window/createMainWindow'
 import {
   recordCrashBreadcrumb,
@@ -55,6 +59,8 @@ import {
   isWindowlessLaunch
 } from '../../window/activation/foreground-activation-policy'
 import { watchMainWindowLaunch } from './main-window-launch-watch'
+import { createBackendDesktopCoreCalls } from '../../ipc/runtime-client/backend-core-calls'
+import { flushBackendOnSessionEnd } from '../../ipc/runtime-client/backend-shutdown-checkpoint'
 import { isDesktopCoreOwnerBackend } from '../../../shared/backend/desktop-core-owner-switch'
 import type { MainWindowOpenOptions } from '../../window/main-window/main-window-contracts'
 import { installedBundleRestart } from '../quit/installed-bundle-restart'
@@ -233,6 +239,9 @@ export async function openMainWindow(options: MainWindowOpenOptions = {}): Promi
   const trayCreateFallback = setTimeout(createTray, TRAY_CREATE_FALLBACK_MS)
   trayCreateFallback.unref?.()
   const rendererWebContentsId = window.webContents.id
+  if (backendOwned) {
+    window.webContents.on('did-navigate', clearBrowserTabMutes)
+  }
   const onFirstWindowLoad = (): void => {
     clearExpectedRendererReload(rendererWebContentsId)
     recordCrashBreadcrumb('main_window_loaded')
@@ -254,6 +263,9 @@ export async function openMainWindow(options: MainWindowOpenOptions = {}): Promi
       applyBackgroundActivationPolicy({ serveWithoutDesktopWindow: true, warn: console.warn })
     }
     clearExpectedRendererReload(rendererWebContentsId)
+    if (backendOwned) {
+      cleanupClosedWindowBrowserGuests(rendererWebContentsId)
+    }
     if (!hasFullTrustWindow()) {
       stopSyntheticTitleSpinnerTimer()
     }
