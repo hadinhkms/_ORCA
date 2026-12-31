@@ -7,6 +7,7 @@ import { pendingUpdaterSetupRegistration } from '../updater/lifecycle/updater-se
 import { composeTrayAttentionIcon, tintTrayTemplateForAttention } from './tray-attention-icon'
 import { createMacMenuBarImage, stampMacDevBadge } from './mac-menu-bar-image'
 import { MacMenuBarTray, waitForMacMenuBarRetirement } from './mac-menu-bar-tray'
+import { isWindowlessLaunch } from '../window/activation/foreground-activation-policy'
 import {
   buildSystemTrayMenu,
   formatWindowsTrayTooltip,
@@ -249,6 +250,9 @@ function createSystemTrayForPlatform(opts: SystemTrayOptions): SystemTray | null
   setTrayMenu(opts)
   if (process.platform !== 'darwin') {
     tray.setToolTip(formatWindowsTrayTooltip(baseTooltip(), opts.getHostPort?.() ?? null))
+    if (process.platform === 'win32') {
+      watchWindowsDisplayScale()
+    }
   } else {
     watchMacAppearance()
     void pendingUpdaterSetupRegistration()?.then(rebuildSystemTrayMenu)

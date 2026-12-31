@@ -5,21 +5,12 @@ import { access } from 'node:fs/promises'
 import { win32 } from 'node:path'
 import { app } from 'electron'
 import { quoteWindowsArgument } from '@orca/process-host/windows-command-line'
-import { getBundledLauncherPath } from '../cli/packaged-assets/bundled-cli-launcher-path'
-import { getWindowsAdministratorStatus } from './windows-administrator-status'
+import { getBundledLauncherPath } from '../../cli/packaged-assets/bundled-cli-launcher-path'
+import { restartLocalTerminalsAfterElevation as restartTerminals } from './restart-local-terminals-after-elevation'
 import {
   BACKGROUND_OPEN_ARG,
   START_IN_TRAY_ARG
-} from '../../shared/app-lifecycle/launch/background-open-argv'
-import { settledDaemonRestart } from '../daemon/providers/lifecycle/daemon-restart-state'
-import {
-  getHostDaemonLaunchSignal,
-  isHostShuttingDown,
-  isHostStoppingOrShuttingDown,
-  isHostUninstallFenced,
-  pendingHostQuitVeto,
-  pendingHostUninstallValidation
-} from '../../host/host-shutdown-state'
+} from '#shared/app-lifecycle/launch/background-open-argv'
 import {
   clearElevatedTerminalRestart,
   hasPendingElevatedTerminalRestart,

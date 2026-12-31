@@ -383,8 +383,8 @@ export function getSystemTrayOptions(): SystemTrayOptions | null {
     appIcon: settings.appIcon,
     isDevInstance: state.devInstanceIdentity?.isDev ?? false,
     devInstanceLabel: state.devInstanceIdentity?.devLabel ?? null,
-    installId: store.getSettings().telemetry?.installId ?? null,
-    onOpen: showMainWindowFromTray,
+    installId: settings.telemetry?.installId ?? null,
+    onOpen: openMainWindowFromTray,
     ...buildSystemTrayHostOptions(),
     onOpenSettings: openSettingsFromSystemMenu,
     onCheckForUpdates: () => {

@@ -33,7 +33,10 @@ import {
   installProcessWindowOwnershipAdapter,
   installWindowOwnershipOnFirstServeWindow
 } from './serve-window-ownership'
-import { logStartupMilestone } from '../diagnostics/startup-diagnostics'
+import {
+  repairDesktopInstallBeforeWindow,
+  prepareDesktopAppImageCopy
+} from '../desktop-start-shared'
 import { rebuildSystemTrayMenu } from '../../tray/system-tray'
 import { scheduleAgentLaunchRecordWarmup } from '../agent-accounts/agent-launch-record-warmup'
 import { beginChatJournalStartup, chatJournalHostServing } from './chat-journal-startup'

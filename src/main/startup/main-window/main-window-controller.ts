@@ -132,7 +132,19 @@ export async function openMainWindow(options: MainWindowOpenOptions = {}): Promi
   const window = createMainWindow(state.nativeSettings, {
     getIsQuitting: () => state.isQuitting,
     onQuitAborted: abortMainProcessQuit,
-    onSessionEnd: freezeWindowOwnershipForQuit,
+    onSystemSessionEnding: () => {
+      if (backendOwned && state.backend?.getConnectionState().connected) {
+        void createBackendDesktopCoreCalls(state.backend)
+          .recordSystemSessionEnd()
+          .catch((error: unknown) => console.warn('[quit] System session end failed:', error))
+      }
+    },
+    onSessionEnd: () => {
+      if (backendOwned) {
+        flushBackendOnSessionEnd(state.backend)
+      }
+      freezeWindowOwnershipForQuit()
+    },
     onRendererProcessGone: (details, webContentsId, liveness) => {
       recordProcessGoneCrash(
         'renderer',
