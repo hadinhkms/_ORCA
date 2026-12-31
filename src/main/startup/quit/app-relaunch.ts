@@ -16,14 +16,28 @@ import {
 } from '../../../shared/app-lifecycle/launch/background-open-argv'
 import { stopSpeechBeforeExit } from './speech-quit-shutdown'
 
-let beforeRelaunchHook: (() => void | Promise<void>) | undefined
+type BeforeRelaunch = (reason?: 'windows-administrator') => void | Promise<void>
+let beforeRelaunchHook: BeforeRelaunch | undefined
 
-export function setBeforeRelaunchHook(hook: (() => void | Promise<void>) | undefined): void {
+export function setBeforeRelaunchHook(hook: BeforeRelaunch | undefined): void {
   beforeRelaunchHook = hook
 }
 
 /** Restart through normal quit so daemon terminals survive for reattachment; main-owned prompts share this with app:restart. */
-export async function restartApp(reason: AppRelaunchReason): Promise<void> {
+export async function restartApp(
+  reason: AppRelaunchReason,
+  options?: Electron.RelaunchOptions
+): Promise<void> {
+  if (reason === 'windows-administrator') {
+    // Once Electron registers the launcher, even a later unrelated quit would elevate.
+    if (!beforeRelaunchHook || !options) {
+      throw new Error('Administrator restart is unavailable.')
+    }
+    await beforeRelaunchHook(reason)
+    relaunchApp(reason, undefined, options)
+    await quitAfterRestartPreparation()
+    return
+  }
   relaunchApp(reason)
   await quitForRegisteredRelaunch()
 }
@@ -31,6 +45,10 @@ export async function restartApp(reason: AppRelaunchReason): Promise<void> {
 /** Second half of restartApp, for callers that registered their relaunch already. */
 export async function quitForRegisteredRelaunch(): Promise<void> {
   await runBeforeRelaunchCleanup(beforeRelaunchHook)
+  await quitAfterRestartPreparation()
+}
+
+async function quitAfterRestartPreparation(): Promise<void> {
   await announceRuntimeRelaunch()
   // Normal quit flushes daemon checkpoints and telemetry.
   setTimeout(quitProcess, 150)
