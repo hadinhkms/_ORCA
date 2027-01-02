@@ -18,13 +18,11 @@ import {
 export function AppearanceInterfaceAdvancedSettings({
   settings,
   updateSettings,
-  isDesktopMac,
-  supportsSystemTray
+  isDesktopMac
 }: {
   settings: GlobalSettings
   updateSettings: (updates: Partial<GlobalSettings>) => void
   isDesktopMac: boolean
-  supportsSystemTray: boolean
 }): React.JSX.Element | null {
   const t = useTranslate()
   const searchQuery = useAppStoreKey('settingsSearchQuery')
